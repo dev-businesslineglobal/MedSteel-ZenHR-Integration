@@ -6,6 +6,15 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Data;
 using Payroll.Application_Layer.Transactions;
+using System.Windows.Forms;
+using InterBranch.Services;
+using static System.Windows.Forms.VisualStyles.VisualStyleElement.StartPanel;
+using static System.Windows.Forms.VisualStyles.VisualStyleElement.TreeView;
+using System.Collections;
+using System.Text.Json.Serialization;
+using System.Text.Json;
+using B1SLayer;
+using Microsoft.IdentityModel.Tokens;
 
 
 
@@ -40,6 +49,17 @@ namespace Payroll
         private SAPbouiCOM.Column colPSRNo, colPSelect, colPEmpCode, colPEmpName, colPBSalary, colPGSalary, colPAdd, colPDed, colPCont, colPOTime, colPTax, colPNetPay, colPJENo, colPDocNum;
         SAPbobsCOM.Recordset rset; 
         private static List<PayrollGroup> aList = null;
+        SLConnectionWrapper sl;
+        static string branch = string.Empty;
+        static string dimCode = string.Empty;
+        static string userName = string.Empty;
+        static string password = string.Empty;
+        static string serviceLayerUrl = string.Empty;
+        static string zenHrUrl = string.Empty;
+        string query= string.Empty;
+        SAPbobsCOM.Recordset oRecordSet = null;
+
+
         public void LoadPayrolProcess()
         {
             try
@@ -198,51 +218,27 @@ namespace Payroll
             try
             {
                 frmPayrolProcess.Freeze(true);
-                GlobalFunctions oFGN = new GlobalFunctions();
                 frmPayrolProcess.PaneLevel = 1;
                 this.fldNotProc.Select();
                 SAPbobsCOM.Recordset rsetPayMaster = GlobalVariables.oCompany.GetBusinessObject(SAPbobsCOM.BoObjectTypes.BoRecordset);
                 SAPbobsCOM.Recordset rsetPostions = GlobalVariables.oCompany.GetBusinessObject(SAPbobsCOM.BoObjectTypes.BoRecordset);
                 SAPbobsCOM.Recordset rsetDepartments = GlobalVariables.oCompany.GetBusinessObject(SAPbobsCOM.BoObjectTypes.BoRecordset);
             
-
-
-                //cmdPosition.ValidValues.Add("","");
-                //cmbDepartment.ValidValues.Add("","");
-                //string strQuery1 = @"SELECT ""U_dCode"",""U_dName"" FROM ""@OPOS""";
-                //rsetPostions.DoQuery(strQuery1);
-                //for (int i = 0; i < rsetPostions.RecordCount; i++)
-                //{
-                //    cmdPosition.ValidValues.Add(Convert.ToString(rsetPostions.Fields.Item("U_dCode").Value), Convert.ToString(rsetPostions.Fields.Item("U_dName").Value));
-                //    rsetPostions.MoveNext();
-                //}
-                //string strQuery2 = @"SELECT DISTINCT ""U_dCode"",""U_dName"" FROM ""@ODEPT"" ";
-                //rsetDepartments.DoQuery(strQuery2);
-                //for (int i = 0; i < rsetDepartments.RecordCount; i++)
-                //{
-                //    cmbDepartment.ValidValues.Add(Convert.ToString(rsetDepartments.Fields.Item("U_dCode").Value), Convert.ToString(rsetDepartments.Fields.Item("U_dName").Value));
-                //    rsetDepartments.MoveNext();
-                //}
-                //cmbPayrollId.ExpandType = SAPbouiCOM.BoExpandType.et_DescriptionOnly;
-                //cmbPayrollId.Item.DisplayDesc = true;
-
-                //this.dtDistribution = new System.Data.DataTable();
-                //oFGN.setComboBoxCurrency(cmbCurrId, @"SELECT ""CurrCode"",""CurrName"" from OCRN ");
-
-               
-                //strQuery = $@"SELECT T0.""Rate"" FROM ORTT T0 WHERE T0.""Currency"" = 'IQD' AND T0.""RateDate"" ='{DateTime.Now.ToString("yyyyMMdd")}' ";
-                //rsetPayMaster.DoQuery(strQuery);
-                //if (rsetPayMaster.RecordCount > 0)
-                //{
-                //    txtExchnageRate.Value =Convert.ToString( rsetPayMaster.Fields.Item(0).Value);
-                //}
                 GlobalVariables.oGFun.LoadComboBox(cmbPayrollId, @"SELECT ""Code"",""Name"" FROM ""@PPRM"" ORDER BY ""Name""");
-
                 GlobalVariables.oGFun.LoadComboBox(cmbYear, @"SELECT TO_VARCHAR(YEAR(CURRENT_DATE) - n) AS ""Code"", TO_VARCHAR(YEAR(CURRENT_DATE) - n) AS ""Name"" FROM (SELECT 0 AS n FROM DUMMY UNION ALL SELECT 1 FROM DUMMY UNION ALL SELECT 2 FROM DUMMY UNION ALL SELECT 3 FROM DUMMY UNION ALL SELECT 4 FROM DUMMY) AS years ORDER BY ""Name"" DESC");
                 GlobalVariables.oGFun.LoadComboBox(cmbMonth, @"SELECT TO_VARCHAR(n) AS ""Code"", TO_VARCHAR(TO_DATE('2024-' || n || '-01'), 'Month') AS ""Name"" FROM (SELECT 1 AS n FROM DUMMY UNION ALL SELECT 2 FROM DUMMY UNION ALL SELECT 3 FROM DUMMY UNION ALL SELECT 4 FROM DUMMY UNION ALL SELECT 5 FROM DUMMY UNION ALL SELECT 6 FROM DUMMY UNION ALL SELECT 7 FROM DUMMY UNION ALL SELECT 8 FROM DUMMY UNION ALL SELECT 9 FROM DUMMY UNION ALL SELECT 10 FROM DUMMY UNION ALL SELECT 11 FROM DUMMY UNION ALL SELECT 12 FROM DUMMY) AS months ORDER BY n");
                 GlobalVariables.oGFun.LoadComboBox(cmbCurrId, @"SELECT ""CurrCode"",""CurrName"" from OCRN ");
 
-
+                query = @"Select ""U_SURL"",""U_Username"", ""U_Password"", ""U_Branch"",""U_DimCode"" from ""@BLC_OCONF"" WHERE ""Code""='ZH'";
+                oRecordSet = GlobalVariables.oGFun.DoQuery(query);
+                if (oRecordSet.RecordCount > 0)
+                {
+                    serviceLayerUrl = oRecordSet.Fields.Item("U_SURL").Value;
+                    branch = oRecordSet.Fields.Item("U_Branch").Value;
+                    dimCode = oRecordSet.Fields.Item("U_DimCode").Value;
+                    userName = oRecordSet.Fields.Item("U_Username").Value;
+                    password = oRecordSet.Fields.Item("U_Password").Value;
+                }
                 cmbPostToSBO.ExpandType = SAPbouiCOM.BoExpandType.et_DescriptionOnly;
                 cmbPostToSBO.Item.DisplayDesc = true;
 
@@ -570,7 +566,7 @@ namespace Payroll
                                 GlobalVariables.oSalaryBR.sEmpCode = Convert.ToString((mtNotProc.Columns.Item(colEmpCode.UniqueID).Cells.Item(pVal.Row).Specific as SAPbouiCOM.EditText).Value);
                                 GlobalVariables.oSalaryBR.sEmpName = Convert.ToString((mtNotProc.Columns.Item(colEmpName.UniqueID).Cells.Item(pVal.Row).Specific as SAPbouiCOM.EditText).Value);
                                 GlobalVariables.oSalaryBR.payrolldata = aList.Where(a => a.empCode == GlobalVariables.oSalaryBR.sEmpCode).FirstOrDefault();
-
+                                GlobalVariables.oSalaryBR.globaldata = null;
 
                                 if (GlobalVariables.oGFun.FormExist(GlobalVariables.salarybrID))
                                 {
@@ -588,6 +584,7 @@ namespace Payroll
                                 GlobalVariables.oSalaryBR.sEmpCode = Convert.ToString((mtProc.Columns.Item(colPEmpCode.UniqueID).Cells.Item(pVal.Row).Specific as SAPbouiCOM.EditText).Value);
                                 GlobalVariables.oSalaryBR.sEmpName = Convert.ToString((mtProc.Columns.Item(colPEmpName.UniqueID).Cells.Item(pVal.Row).Specific as SAPbouiCOM.EditText).Value);
                                 GlobalVariables.oSalaryBR.payrolldata = aList.Where(a => a.empCode == GlobalVariables.oSalaryBR.sEmpCode).FirstOrDefault();
+                                GlobalVariables.oSalaryBR.globaldata = null;
 
 
                                 if (GlobalVariables.oGFun.FormExist(GlobalVariables.salarybrID))
@@ -672,10 +669,14 @@ namespace Payroll
                                                                 oSon.SetProperty("U_Category", items.elementCode);
 
                                                             switch (items.transaction_type)
-                                                            {                           
+                                                            {
+                                                                case "SocialSecurity":
+                                                                    oSon.SetProperty("U_ElGroup", "C");
+                                                                    break;
 
                                                                 case "company_contributions":
-                                                                    oSon.SetProperty("U_ElGroup", "S");
+                                                                    oSon.SetProperty("U_ElGroup", "C");
+                                                                    oSon.SetProperty("ProInSal", "N");
                                                                     break;
                                                                 case "Tax":
                                                                 case "deductions":
@@ -726,32 +727,37 @@ namespace Payroll
                                 {
                                     if (ValidateAllProcessed() == true)
                                     {
+
+
+
+                                        sl = new SLConnectionWrapper(serviceLayerUrl);
+
+                                        bool loggedIn = sl.LoginAsync(userName, password, GlobalVariables.oCompany.CompanyDB).GetAwaiter().GetResult();
+
+                                        if (!loggedIn)
+                                        {
+                                            throw new Exception("Service Layer Login failed!");
+                                        }
+
+
+
                                         EmpCodes = "";
                                         this.dtDistributionProcess.Rows.Clear();
                                         this.dtBranches.Rows.Clear();
                                         this.dtJournalEntry.Rows.Clear();
-                                        //for (int i = 1; i <= this.mtProc.RowCount; i++)
-                                        //{
-                                        //    if (Convert.ToBoolean((mtProc.Columns.Item(colSelect.UniqueID).Cells.Item(i).Specific as SAPbouiCOM.CheckBox).Checked) == true &&
-                                        //        (Convert.ToString((mtProc.Columns.Item(colPJENo.UniqueID).Cells.Item(i).Specific as SAPbouiCOM.EditText).Value) == "0" ||
-                                        //        Convert.ToString((mtProc.Columns.Item(colPJENo.UniqueID).Cells.Item(i).Specific as SAPbouiCOM.EditText).Value) == ""))
-                                        //    {
-                                        //        EmpCodes += "'" + Convert.ToString((mtProc.Columns.Item(colEmpCode.UniqueID).Cells.Item(i).Specific as SAPbouiCOM.EditText).Value) + "',";
-                                        //    }
-                                        //}
                                         for (int i = 0; i < this.dtProc.Rows.Count; i++)
                                         {
-                                            if (Convert.ToString(this.dtProc.GetValue("CSelect", i)) == "Y" &&
-                                                (Convert.ToString(this.dtProc.GetValue("JENo", i)) == "0" ||
-                                                Convert.ToString(this.dtProc.GetValue("JENo", i)) == ""))
+                                            if (Convert.ToString(this.dtProc.GetValue("CSelect", i)) == "Y" &&(Convert.ToString(this.dtProc.GetValue("JENo", i)) == "0" ||Convert.ToString(this.dtProc.GetValue("JENo", i)) == ""))
                                             {
                                                 EmpCodes += "'" + Convert.ToString(this.dtProc.GetValue("EmpCode", i)) + "',";
                                             }
                                         }
+
                                         EmpCodes += "'0'";
                                         if (EmpCodes.Length > 3)
                                         {
                                             dtBranches.Rows.Clear();
+                                            string DimensionCode = "";
                                             string LocalCurr = "";
                                             DateTime docDate = DateTime.MinValue;
                                             DateTime.TryParseExact(this.txtPDate.Value, "yyyyMMdd", null, System.Globalization.DateTimeStyles.None, out docDate);
@@ -763,8 +769,7 @@ namespace Payroll
                                                 LocalCurr = Convert.ToString(rset.Fields.Item("MainCurncy").Value);
                                             }
 
-                                            strQuery = @"SELECT DISTINCT IFNULL(TO_VARCHAR(m.""BPLId""),'') AS BPLId FROM OHEM m 
-                                                                WHERE ""Code"" IN(" + EmpCodes + @") ORDER BY BPLId";
+                                            strQuery = @"SELECT DISTINCT IFNULL(TO_VARCHAR(m.""BPLId""),'') AS BPLId FROM OHEM m WHERE ""Code"" IN(" + EmpCodes + @") ORDER BY BPLId";
                                             rset.DoQuery(strQuery);
                                             if (rset.RecordCount > 0)
                                             {
@@ -798,34 +803,20 @@ namespace Payroll
                                                 }
                                             }
 
-                                            strQuery = @"SELECT MAX(y.""Remark"") ""Remark"",ACCTCODE,IFNULL((SELECT yy.""AcctName"" FROM OACT yy WHERE yy.""AcctCode"" = y.ACCTCODE),'') DRDesc,
-                                                           ""CostCenter"",""U_Project"",IFNULL(TO_VARCHAR(""BPLId""),'') ""BPLId"",""U_OcrCode2"",""U_OcrCode3"",""U_OcrCode4"",""U_OcrCode5"",SUM(DRAmount) DRAmount,SUM(CRAmount) CRAmount FROM 
-                                                           (SELECT ACCTCODE,
-                                                           ""CostCenter"",""U_Project"",""BPLId"",""U_OcrCode2"",""U_OcrCode3"",""U_OcrCode4"",""U_OcrCode5"",""Remark"",DRAMT DRAmount,CRAMT CRAmount,CASE WHEN DRAMT > 0 THEN 'Debit' ELSE 'Credit' END  ""EntryType"" 
-                                                           FROM (
-                                                           SELECT MAX(TO_VARCHAR(mv.""Remark"")) ""Remark"",o.""CostCenter"", o.""U_Project"", o.""BPLId"",IFNULL(o.""U_OcrCode2"",'') ""U_OcrCode2"",IFNULL(o.""U_OcrCode3"",'') ""U_OcrCode3"",
-                                                           IFNULL(o.""U_OcrCode4"",'') ""U_OcrCode4"",IFNULL(o.""U_OcrCode5"",'') ""U_OcrCode5"", mv.""U_Category"" AS ""Category"",
-                                                           SUM(mv.""U_Amount"") DRAMT, 0 AS CRAMT,
-                                                           IFNULL((SELECT v.DRAC FROM VW_PAYROLLGLDET v WHERE v.PMCODE = mv.""U_PayrolID"" AND v.PECODE = mv.""U_Category""), '') AS ACCTCODE 
-                                                           FROM VW_PAYROLLPROCESS mv
-                                                           INNER JOIN OHEM o ON o.""Code"" = mv.""U_EmpCode"" WHERE mv.""U_PayrolID"" = '" + this.cmbPayrollId.Value + @"' AND mv.""U_Year"" = '" + this.cmbYear.Value + @"' and  mv.""U_Month"" = '" + this.cmbMonth.Value + @"'
-                                                           AND ""U_EmpCode"" IN (" + EmpCodes + @") 
-                                                           GROUP BY o.""CostCenter"",o.""U_Project"",o.""BPLId"",IFNULL(o.""U_OcrCode2"",''),IFNULL(o.""U_OcrCode3"",''),
-                                                           IFNULL(o.""U_OcrCode4"",''),IFNULL(o.""U_OcrCode5"",'')
-                                                           ,mv.""U_PayrolID"",""U_Category"",mv.""U_ElGroup""
-                                                           UNION ALL
-                                                           SELECT MAX(TO_VARCHAR(mv.""Remark"")) ""Remark"",o.""CostCenter"",o.""U_Project"",o.""BPLId"",IFNULL(o.""U_OcrCode2"",'') ""U_OcrCode2"",IFNULL(o.""U_OcrCode3"",'') ""U_OcrCode3"",
-                                                           IFNULL(o.""U_OcrCode4"",'') ""U_OcrCode4"",IFNULL(o.""U_OcrCode5"",'') ""U_OcrCode5""
-                                                           ,mv.""U_Category"" AS ""Category"", 
-                                                           0 DRAMT,SUM(mv.""U_Amount"") AS CRAMT,
-                                                           IFNULL((SELECT v.CRAC FROM VW_PAYROLLGLDET v WHERE v.PMCODE = mv.""U_PayrolID"" AND v.PECODE = mv.""U_Category""),'') AS ACCTCODE
-                                                           FROM VW_PAYROLLPROCESS mv
-                                                           INNER JOIN OHEM o ON o.""Code"" = mv.""U_EmpCode"" WHERE mv.""U_PayrolID"" = '" + this.cmbPayrollId.Value + @"'AND mv.""U_Year"" = '" + this.cmbYear.Value + @"' and  mv.""U_Month"" = '" + this.cmbMonth.Value + @"'
-                                                           AND ""U_EmpCode"" IN (" + EmpCodes + @") 
-                                                           GROUP BY o.""CostCenter"",o.""U_Project"",o.""BPLId"",IFNULL(o.""U_OcrCode2"",''),IFNULL(o.""U_OcrCode3"",''),
-                                                           IFNULL(o.""U_OcrCode4"",''),IFNULL(o.""U_OcrCode5"",''),
-                                                            mv.""U_PayrolID"",""U_Category"",mv.""U_ElGroup""
-                                                           ) x ) y GROUP BY ACCTCODE,""CostCenter"",""U_Project"",IFNULL(TO_VARCHAR(""BPLId""),''),""U_OcrCode2"",""U_OcrCode3"",""U_OcrCode4"",""U_OcrCode5"",""EntryType"" HAVING SUM(DRAmount) <> 0 OR SUM(CRAmount) <> 0";
+                                            strQuery = $@"SELECT T0.""U_DimCode"" FROM ""@BLC_OCONF""  T0 WHERE T0.""Code"" = 'ZH'";
+                                            rset.DoQuery(strQuery);
+                                            if (rset.RecordCount > 0)
+                                            {
+                                                DimensionCode= Convert.ToString(rset.Fields.Item("U_DimCode").Value);
+                                            }
+
+                                            strQuery = @"SELECT MAX(y.""Remark"") AS ""Remark"", ACCTCODE, IFNULL((SELECT yy.""AcctName"" FROM OACT yy WHERE yy.""AcctCode"" = y.ACCTCODE), '') AS DRDesc, ""CostCenter"", IFNULL(TO_VARCHAR(""BPLId""), '') AS ""BPLId"", SUM(DRAmount) AS DRAmount, SUM(CRAmount) AS CRAmount 
+                                                        FROM (SELECT ACCTCODE, ""CostCenter"", ""BPLId"", ""Remark"", DRAMT AS DRAmount, CRAMT AS CRAmount, CASE WHEN DRAMT > 0 THEN 'Debit' ELSE 'Credit' END AS ""EntryType"" FROM (SELECT MAX(TO_VARCHAR(mv.""Remark"")) AS ""Remark"", o.""CostCenter"", o.""BPLId"", mv.""U_Category"" AS ""Category"", SUM(mv.""U_Amount"") AS DRAMT, 0 AS CRAMT, IFNULL((SELECT v.""DRAC"" FROM VW_PAYROLLGLDET v WHERE v.""PMCODE"" = mv.""U_PayrolID"" AND v.""PECODE"" = mv.""U_Category""), '') AS ACCTCODE FROM VW_PAYROLLPROCESS mv INNER JOIN OHEM o ON o.""Code"" = mv.""U_EmpCode"" WHERE mv.""U_PayrolID"" = '" + this.cmbPayrollId.Value + @"' AND mv.""U_Year"" = '" + this.cmbYear.Value + @"' AND mv.""U_Month"" = '" + this.cmbMonth.Value + @"' AND ""U_EmpCode"" IN (" + EmpCodes + @") GROUP BY o.""CostCenter"", o.""BPLId"", mv.""U_PayrolID"", ""U_Category"", mv.""U_ElGroup"" 
+                                                        UNION ALL SELECT MAX(TO_VARCHAR(mv.""Remark"")) AS ""Remark"", o.""CostCenter"", o.""BPLId"", mv.""U_Category"" AS ""Category"", 0 AS DRAMT, SUM(mv.""U_Amount"") AS CRAMT, IFNULL((SELECT v.""CRAC"" FROM VW_PAYROLLGLDET v WHERE v.""PMCODE"" = mv.""U_PayrolID"" AND v.""PECODE"" = mv.""U_Category""), '') AS ACCTCODE FROM VW_PAYROLLPROCESS mv INNER JOIN OHEM o ON o.""Code"" = mv.""U_EmpCode"" WHERE mv.""U_PayrolID"" = '" + this.cmbPayrollId.Value + @"' AND mv.""U_Year"" = '" + this.cmbYear.Value + @"' AND mv.""U_Month"" = '" + this.cmbMonth.Value + @"' AND ""U_EmpCode"" IN (" + EmpCodes + @") GROUP BY o.""CostCenter"", o.""BPLId"", mv.""U_PayrolID"", ""U_Category"", mv.""U_ElGroup"") x) y 
+                                                        GROUP BY ACCTCODE, ""CostCenter"", IFNULL(TO_VARCHAR(""BPLId""), ''), ""EntryType"" 
+                                                        HAVING SUM(DRAmount) <> 0 OR SUM(CRAmount) <> 0;";
+
+
                                             rset.DoQuery(strQuery);
                                             for (int i = 0; i < rset.RecordCount; i++)
                                             {
@@ -834,135 +825,129 @@ namespace Payroll
                                                 dr["Remark"] = Convert.ToString(rset.Fields.Item("Remark").Value);
                                                 dr["ACCTCODE"] = Convert.ToString(rset.Fields.Item("ACCTCODE").Value);
                                                 dr["ACCTDESC"] = Convert.ToString(rset.Fields.Item("DRDESC").Value);
-                                                dr["CostCenter"] = Convert.ToString(rset.Fields.Item("CostCenter").Value);
-                                                dr["Project"] = Convert.ToString(rset.Fields.Item("U_Project").Value);
-                                                dr["OcrCode2"] = Convert.ToString(rset.Fields.Item("U_OcrCode2").Value);
-                                                dr["OcrCode3"] = Convert.ToString(rset.Fields.Item("U_OcrCode3").Value);
-                                                dr["OcrCode4"] = Convert.ToString(rset.Fields.Item("U_OcrCode4").Value);
-                                                dr["OcrCode5"] = Convert.ToString(rset.Fields.Item("U_OcrCode5").Value);
+                                                dr["CostCenter"] = Convert.ToString(rset.Fields.Item("CostCenter").Value);                                             
                                                 dr["DRAmount"] = Convert.ToString(rset.Fields.Item("DRAmount").Value);
                                                 dr["CRAmount"] = Convert.ToString(rset.Fields.Item("CRAmount").Value);
                                                 this.dtJournalEntry.Rows.Add(dr);
                                                 rset.MoveNext();
                                             }
 
+
                                             if (dtBranches != null && dtBranches.Rows.Count > 0)
                                             {
-                                                try
+                                                foreach (DataRow drb in dtBranches.Rows)
                                                 {
-                                                    GlobalVariables.oCompany.StartTransaction();
-                                                    foreach (System.Data.DataRow drb in dtBranches.Rows)
+                                                    JournalEntry entry = new JournalEntry
                                                     {
-                                                        JournalEntries entry = GlobalVariables.oCompany.GetBusinessObject(BoObjectTypes.oJournalEntries);
-                                                        entry.DueDate = docDate;
-                                                        entry.ReferenceDate = docDate;
-                                                        entry.TaxDate = docDate;
-                                                        entry.Reference = "Payrol = " + this.cmbPayrollId.Value + " & Year = " + this.cmbYear.Value;
-                                                        entry.Memo = "Payrol = " + this.cmbPayrollId.Value + " & Year = " + this.cmbYear.Value;
-                                                        System.Data.DataRow[] dra = this.dtJournalEntry.Select("BPLId = '" + drb["BPLId"] + "'");
+                                                        DueDate = docDate,
+                                                        ReferenceDate = docDate,
+                                                        TaxDate = docDate,
+                                                        Reference = $"Payrol = {cmbPayrollId.Value} & Year = {cmbYear.Value}",
+                                                        Memo = $"Payrol = {cmbPayrollId.Value} & Year = {cmbYear.Value}"
+                                                    };
 
-                                                        foreach (System.Data.DataRow dr in dra)
+                                                    DataRow[] dra = dtJournalEntry.Select("BPLId = '" + drb["BPLId"] + "'");
+                                                  List<  Journalentryline> line = new List<Journalentryline>();
+
+                                                    foreach (DataRow dr in dra)
+                                                    {
+                                                        Journalentryline _l = new Journalentryline();
+
+                                                        if (cmbCurrId.Value != LocalCurr)
                                                         {
-                                                            if (this.cmbCurrId.Value != LocalCurr)
-                                                            {
-                                                                entry.Lines.FCCurrency = this.cmbCurrId.Value;
-                                                                entry.Lines.FCDebit = Convert.ToDouble(dr["DRAmount"]);
-                                                                entry.Lines.FCCredit = Convert.ToDouble(dr["CRAmount"]);
-                                                            }
-                                                            else
-                                                            {
-                                                                entry.Lines.Debit = Convert.ToDouble(dr["DRAmount"]);
-                                                                entry.Lines.Credit = Convert.ToDouble(dr["CRAmount"]);
-                                                            }
-
-                                                            entry.Lines.DueDate = docDate;
-                                                            if (!string.IsNullOrEmpty(Convert.ToString(dr["BPLId"])))
-                                                                entry.Lines.BPLID = Convert.ToInt32(dr["BPLId"]);
-                                                            entry.Lines.ShortName = Convert.ToString(dr["ACCTCODE"]);
-                                                            entry.Lines.CostingCode = Convert.ToString(dr["CostCenter"]);
-                                                            entry.Lines.CostingCode2 = Convert.ToString(dr["OcrCode2"]);
-                                                            entry.Lines.CostingCode3 = Convert.ToString(dr["OcrCode3"]);
-                                                            entry.Lines.CostingCode4 = Convert.ToString(dr["OcrCode4"]);
-                                                            entry.Lines.CostingCode5 = Convert.ToString(dr["OcrCode5"]);
-                                                            entry.Lines.ProjectCode = Convert.ToString(dr["Project"]);
-                                                            entry.Lines.UserFields.Fields.Item("U_Branch").Value = Convert.ToString(dr["BPLId"]);
-                                                            entry.Memo = Convert.ToString(dr["Remark"]);
-                                                            entry.Lines.LineMemo = Convert.ToString(dr["Remark"]);
-
-                                                            entry.Lines.ReferenceDate1 = docDate;
-                                                            entry.TaxDate = docDate;
-                                                            entry.Lines.Add();
-                                                        }
-                                                        int ErrorCode = entry.Add();
-                                                        if (ErrorCode != 0)
-                                                        {
-                                                            string Errormsg = GlobalVariables.oCompany.GetLastErrorDescription();
-                                                            EventHandler.oApplication.StatusBar.SetText(Errormsg, SAPbouiCOM.BoMessageTime.bmt_Short, SAPbouiCOM.BoStatusBarMessageType.smt_Warning);
-                                                            if (GlobalVariables.oCompany.InTransaction == true)
-                                                            {
-                                                                GlobalVariables.oCompany.EndTransaction(SAPbobsCOM.BoWfTransOpt.wf_RollBack);
-                                                            }
-                                                            return;
+                                                            _l.FCCurrency = cmbCurrId.Value;
+                                                            _l.FCDebit = Convert.ToDouble(dr["DRAmount"]);
+                                                            _l.FCCredit = Convert.ToDouble(dr["CRAmount"]);
                                                         }
                                                         else
                                                         {
-                                                            int lineid = 0;
-                                                            string DocEntry = GlobalVariables.oCompany.GetNewObjectKey();
-                                                            SAPbobsCOM.GeneralService oGeneralService = null;
-                                                            SAPbobsCOM.GeneralData oGeneralData = null;
-                                                            SAPbobsCOM.GeneralDataCollection oSons = null;
-                                                            SAPbobsCOM.CompanyService sCmp = null;
-                                                            SAPbobsCOM.GeneralDataParams oGeneralParams;
-                                                            sCmp = GlobalVariables.oCompany.GetCompanyService();
-                                                            oGeneralService = sCmp.GetGeneralService("PPRO");
-                                                            oGeneralData = (SAPbobsCOM.GeneralData)oGeneralService.GetDataInterface(SAPbobsCOM.GeneralServiceDataInterfaces.gsGeneralData);
-                                                            oGeneralParams = oGeneralService.GetDataInterface(SAPbobsCOM.GeneralServiceDataInterfaces.gsGeneralDataParams);
+                                                            _l.Debit = Convert.ToDouble(dr["DRAmount"]);
+                                                            _l.Credit = Convert.ToDouble(dr["CRAmount"]);
+                                                        }
 
-                                                            System.Data.DataTable dt = dtDistributionProcess.DefaultView.ToTable(true, "DocEntry");
-                                                            foreach (System.Data.DataRow d in dt.Rows)
+                                                        //_l.BPLID = Convert.ToInt32(dr["BPLId"]);
+                                                        _l.AccountCode = Convert.ToString(dr["ACCTCODE"]);
+                                                        _l.LineMemo = Convert.ToString(dr["Remark"]);
+
+                                                        // Dimension handling
+                                                        switch (DimensionCode)
+                                                        {
+                                                            case "1": _l.CostingCode = Convert.ToString(dr["CostCenter"]); break;
+                                                            case "2": _l.CostingCode2 = Convert.ToString(dr["CostCenter"]); break;
+                                                            case "3": _l.CostingCode2 = Convert.ToString(dr["CostCenter"]); break;
+                                                            case "4": _l.CostingCode3 = Convert.ToString(dr["CostCenter"]); break;
+                                                            case "5": _l.CostingCode4 = Convert.ToString(dr["CostCenter"]); break;
+                                                        }
+
+                                                        line.Add(_l);
+                                                    }
+                                                    entry.JournalEntryLines = line.ToArray();
+                                                    string json = JsonSerializer.Serialize(entry, new JsonSerializerOptions
+                                                    {
+                                                        WriteIndented = true,
+                                                        DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull
+                                                    });
+                                                    JournalEntry response = null;
+                                                    try
+                                                    {
+                                                        response = sl.Connection.Request("JournalEntries").WithHeader("Content-Type", "application/json").WithHeader("Connection", "close").PostStringAsync<JournalEntry>(json).GetAwaiter().GetResult();
+
+                                                    }
+                                                    catch (SLException sl)
+                                                    {
+                                                        EventHandler.oApplication.StatusBar.SetText(sl.Message, SAPbouiCOM.BoMessageTime.bmt_Short, SAPbouiCOM.BoStatusBarMessageType.smt_Error);
+
+                                                    }
+
+                                                    if (response != null && response.JdtNum > 0)
+                                                    {
+
+                                                        int lineid = 0;
+                                                        SAPbobsCOM.GeneralService oGeneralService = null;
+                                                        SAPbobsCOM.GeneralData oGeneralData = null;
+                                                        SAPbobsCOM.GeneralDataCollection oSons = null;
+                                                        SAPbobsCOM.CompanyService sCmp = null;
+                                                        SAPbobsCOM.GeneralDataParams oGeneralParams;
+                                                        sCmp = GlobalVariables.oCompany.GetCompanyService();
+                                                        oGeneralService = sCmp.GetGeneralService("PPRO");
+                                                        oGeneralData = (SAPbobsCOM.GeneralData)oGeneralService.GetDataInterface(SAPbobsCOM.GeneralServiceDataInterfaces.gsGeneralData);
+                                                        oGeneralParams = oGeneralService.GetDataInterface(SAPbobsCOM.GeneralServiceDataInterfaces.gsGeneralDataParams);
+
+                                                        System.Data.DataTable dt = dtDistributionProcess.DefaultView.ToTable(true, "DocEntry");
+                                                        foreach (System.Data.DataRow d in dt.Rows)
+                                                        {
+                                                            System.Data.DataRow[] dr = dtDistributionProcess.Select("DocEntry=" + d["DocEntry"] + "AND BPLID = '" + drb["BPLID"] + "'");
+                                                            oGeneralParams.SetProperty("DocEntry", Convert.ToInt32(d["DocEntry"]));
+                                                            oGeneralData = oGeneralService.GetByParams(oGeneralParams);
+                                                            for (int a = 0; a < dr.Length; a++)
                                                             {
-                                                                System.Data.DataRow[] dr = dtDistributionProcess.Select("DocEntry=" + d["DocEntry"] + "AND BPLID = '" + drb["BPLID"] + "'");
-                                                                oGeneralParams.SetProperty("DocEntry", Convert.ToInt32(d["DocEntry"]));
-                                                                oGeneralData = oGeneralService.GetByParams(oGeneralParams);
-                                                                for (int a = 0; a < dr.Length; a++)
-                                                                {
-                                                                    lineid = Convert.ToInt16(dr[a]["LineId"]) - 1;
-                                                                    oSons = oGeneralData.Child("PPRO1");
-                                                                    oSons.Item(lineid).SetProperty("U_JENO", DocEntry);
-                                                                    oSons.Item(lineid).SetProperty("U_BPLId", Convert.ToString(drb["BPLID"]));
-                                                                }
-                                                                oGeneralService.Update(oGeneralData);
+                                                                lineid = Convert.ToInt16(dr[a]["LineId"]) - 1;
+                                                                oSons = oGeneralData.Child("PPRO1");
+                                                                oSons.Item(lineid).SetProperty("U_JENO", response.JdtNum.ToString());
+                                                                oSons.Item(lineid).SetProperty("U_BPLId", Convert.ToString(drb["BPLID"]));
                                                             }
+                                                            oGeneralService.Update(oGeneralData);
                                                         }
                                                     }
-                                                    if (GlobalVariables.oCompany.InTransaction == true)
-                                                        GlobalVariables.oCompany.EndTransaction(SAPbobsCOM.BoWfTransOpt.wf_Commit);
-                                                    GetSalaryDataAsync();
+
+                                                    ProcessPayrollDataAsync();
+
+
                                                 }
-                                                catch (Exception ex)
-                                                {
-                                                    if (GlobalVariables.oCompany.InTransaction == true)
-                                                    {
-                                                        GlobalVariables.oCompany.EndTransaction(SAPbobsCOM.BoWfTransOpt.wf_RollBack);
-                                                    }
-                                                    EventHandler.oApplication.StatusBar.SetText(ex.Message.ToString(), SAPbouiCOM.BoMessageTime.bmt_Short, SAPbouiCOM.BoStatusBarMessageType.smt_Warning);
-                                                    throw ex;
-                                                }
-                                            } // if (dtBranches != null && dtBranches.Rows.Count > 0)
+                                            }
                                         }  // if (EmpCodes.Length > 3)
                                         else
                                         {
                                             EventHandler.oApplication.StatusBar.SetText("No data found to post", SAPbouiCOM.BoMessageTime.bmt_Short, SAPbouiCOM.BoStatusBarMessageType.smt_Warning);
                                         }
                                         return;
-                                        Environment.Exit(0);
+                                  
                                     }
                                     else
                                     {
                                         System.Media.SystemSounds.Asterisk.Play();
                                         BubbleEvent = false;
                                         return;
-                                        Environment.Exit(0);
                                     }
                                 }
                             }
@@ -1021,23 +1006,23 @@ namespace Payroll
                                                            ) x ";
                                                            */
                                         string strQuery = @"SELECT ACCTCODE,IFNULL((SELECT yy.""AcctName"" FROM OACT yy WHERE yy.""AcctCode"" = y.ACCTCODE),'') DRDesc,
-                                                           ""CostCenter"",""U_Project"",""BPLId"",SUM(DRAmount) DRAmount,SUM(CRAmount) CRAmount FROM 
-                                                           (SELECT ACCTCODE,""CostCenter"",""U_Project"",""BPLId"",DRAMT DRAmount,CRAMT CRAmount,CASE WHEN DRAMT > 0 THEN 'Debit' ELSE 'Credit' END  ""EntryType"" 
+                                                           ""CostCenter"",""BPLId"",SUM(DRAmount) DRAmount,SUM(CRAmount) CRAmount FROM 
+                                                           (SELECT ACCTCODE,""CostCenter"",""BPLId"",DRAMT DRAmount,CRAMT CRAmount,CASE WHEN DRAMT > 0 THEN 'Debit' ELSE 'Credit' END  ""EntryType"" 
                                                            FROM (
-                                                           SELECT o.""CostCenter"", o.""U_Project"", o.""BPLId"", mv.""U_Category"" AS ""Category"",
+                                                           SELECT o.""CostCenter"", o.""BPLId"", mv.""U_Category"" AS ""Category"",
                                                            SUM(mv.""U_Amount"") DRAMT, 0 AS CRAMT,
                                                            IFNULL((SELECT MAX(v.DRAC) FROM VW_PAYROLLGLDET v WHERE v.PMCODE = mv.""U_PayrolID"" AND v.PECODE = mv.""U_Category""), '') AS ACCTCODE 
                                                            FROM VW_PAYROLLPROCESS mv
                                                            INNER JOIN OHEM o ON o.""Code"" = mv.""U_EmpCode"" WHERE mv.""U_PayrolID"" = '" + this.cmbPayrollId.Value + @"' AND mv.""U_Year"" = '" + this.cmbYear.Value + @"'  AND mv.""U_Month"" = '" + this.cmbMonth.Value + @"'
-                                                           AND ""U_EmpCode"" IN (" + EmpCodes + @") GROUP BY o.""CostCenter"",o.""U_Project"",o.""BPLId"",mv.""U_PayrolID"",""U_Category"",mv.""U_ElGroup""
+                                                           AND ""U_EmpCode"" IN (" + EmpCodes + @") GROUP BY o.""CostCenter"",o.""BPLId"",mv.""U_PayrolID"",""U_Category"",mv.""U_ElGroup""
                                                            UNION ALL
-                                                           SELECT o.""CostCenter"",o.""U_Project"",o.""BPLId"",mv.""U_Category"" AS ""Category"", 
+                                                           SELECT o.""CostCenter"",o.""BPLId"",mv.""U_Category"" AS ""Category"", 
                                                            0 DRAMT,SUM(mv.""U_Amount"") AS CRAMT,
                                                            IFNULL((SELECT MAX(v.CRAC) FROM VW_PAYROLLGLDET v WHERE v.PMCODE = mv.""U_PayrolID"" AND v.PECODE = mv.""U_Category""),'') AS ACCTCODE
                                                            FROM VW_PAYROLLPROCESS mv
                                                            INNER JOIN OHEM o ON o.""Code"" = mv.""U_EmpCode"" WHERE mv.""U_PayrolID"" = '" + this.cmbPayrollId.Value + @"'  AND mv.""U_Year"" = '" + this.cmbYear.Value + @"'  AND mv.""U_Month"" = '" + this.cmbMonth.Value + @"'
-                                                           AND ""U_EmpCode"" IN (" + EmpCodes + @") GROUP BY o.""CostCenter"",o.""U_Project"",o.""BPLId"",mv.""U_PayrolID"",""U_Category"",mv.""U_ElGroup""
-                                                           ) x ) y GROUP BY ACCTCODE,""CostCenter"",""U_Project"",""BPLId"",""EntryType"" HAVING SUM(DRAmount) <> 0 OR SUM(CRAmount) <> 0";
+                                                           AND ""U_EmpCode"" IN (" + EmpCodes + @") GROUP BY o.""CostCenter"",o.""BPLId"",mv.""U_PayrolID"",""U_Category"",mv.""U_ElGroup""
+                                                           ) x ) y GROUP BY ACCTCODE,""CostCenter"",""BPLId"",""EntryType"" HAVING SUM(DRAmount) <> 0 OR SUM(CRAmount) <> 0";
                                         rset.DoQuery(strQuery);
                                         this.dtVJE.Rows.Clear();
                                         if (rset.RecordCount > 0)
@@ -1049,7 +1034,6 @@ namespace Payroll
                                                 dr["AcctCode"] = Convert.ToString(rset.Fields.Item("ACCTCODE").Value);
                                                 dr["AcctName"] = Convert.ToString(rset.Fields.Item("DRDESC").Value);
                                                 dr["CostCenter"] = Convert.ToString(rset.Fields.Item("CostCenter").Value);
-                                                dr["Project"] = Convert.ToString(rset.Fields.Item("U_Project").Value);
                                                 dr["Branch"] = Convert.ToString(rset.Fields.Item("BPLId").Value);
                                                 dr["DRAmt"] = Convert.ToString(rset.Fields.Item("DRAMOUNT").Value);
                                                 dr["CRAmt"] = Convert.ToString(rset.Fields.Item("CRAMOUNT").Value);
@@ -1255,16 +1239,7 @@ namespace Payroll
                 }
                 else
                 {
-                    strQuery = @"SELECT IFNULL(m.""U_PProcs"",'N') ""PProcs"",IFNULL(d.""U_Rate"",0) AS ""Rate"" FROM ""@PRTT"" m
-                                 INNER JOIN ""@PRTT1"" d ON m.""DocEntry"" = d.""DocEntry""
-                                 WHERE d.""U_RateDate"" = '" + ProcDate.ToString("yyyy-MM-dd") + @"' AND ""U_Currency"" = 'IQD'";
-                    rset.DoQuery(strQuery);
-                    if (rset.RecordCount > 0 && Convert.ToString(rset.Fields.Item("PProcs").Value) == "Y")
-                    {
-                        this.txtExchRate.Value = Convert.ToString(rset.Fields.Item("Rate").Value);
-                    }
-                    else
-                    {
+                  
                         strQuery = @"SELECT ""Rate"" FROM ORTT m
                                  WHERE m.""RateDate"" = '" + ProcDate.ToString("yyyy-MM-dd") + @"' AND m.""Currency"" = 'IQD' ";
                         rset.DoQuery(strQuery);
@@ -1276,8 +1251,8 @@ namespace Payroll
                         {
                             this.txtExchRate.Value = "0";
                         }
-                    }
-                }
+                   }
+                
             }
             catch (Exception ex)
             {
@@ -1516,9 +1491,10 @@ namespace Payroll
                 string month = this.cmbMonth.Selected.Value;
                 string query = $@"SELECT T0.""U_EmpCode"", e.""firstName"", T0.""U_ElCode"", T0.""U_ElName"", T0.""U_ElGroup"", T0.""U_Amount"", T0.""U_Transaction_Type"", T0.""U_Type"", T0.""U_BAmount"", T0.""U_Add"", T0.""U_Ded"",T0.""U_Overtime"", T0.""U_Net"", T0.""U_Con"", T0.""U_Tax"" 
                                    FROM ""@UPL1"" T0 INNER JOIN ""@OUPL"" T1 ON T1.""DocEntry"" = T0.""DocEntry"" LEFT JOIN OHEM e ON e.""Code"" = T0.""U_EmpCode"" 
-                                   WHERE T1.""DocEntry"" = (SELECT MAX(""DocEntry"") FROM ""@OUPL"" WHERE ""U_Year"" = '{year}' AND ""U_Month"" = '{month}') ORDER BY T0.""U_EmpCode"" ASC;";
-                                   
+                                   WHERE T1.""DocEntry"" = (SELECT MAX(""DocEntry"") FROM ""@OUPL"" WHERE ""U_Year"" = '{year}' AND ""U_Month"" = '{month}') AND T0.""U_Transaction_Type"" IS NOT NULL ";
 
+                if (!string.IsNullOrEmpty(txtEmpCode.Value))
+                    query = query + $@"AND T0.""U_EmpCode""='{txtEmpCode.Value}'";
                 oRecordset = GlobalVariables.oGFun.DoQuery(query);
                 while (!oRecordset.EoF)
                 {
@@ -1571,16 +1547,30 @@ namespace Payroll
                     })
                     .ToList();
 
-
                 empCodes = aList.Select(a => a.empCode).Distinct().ToList();
 
-                if (empCodes.Count>0)
+                if (empCodes.Count > 0)
                 {
-                    string inClause = string.Join(",", empCodes);
+                    // Wrap each string in single quotes
+                    string inClause = string.Join(",", empCodes.Select(x => $"'{x}'"));
 
-                    ProcessedJEQuery = $@"Select  a.""DocNum"",a.""DocEntry"",b.""U_EmpCode"",b.""U_JENO"" from ""@PPRO"" a inner join ""@PPRO1"" b on b.""DocEntry""=a.""DocEntry"" 
-                                   Where b.""U_EmpCode"" IN ({inClause}) and a.""U_Year""='{this.cmbYear.Value}' and a.""U_Month""='{this.cmbMonth.Value}' order by b.""U_EmpCode"" asc ";
+                    ProcessedJEQuery = $@"
+        SELECT  
+            a.""DocNum"",
+            a.""DocEntry"",
+            b.""U_EmpCode"",
+            b.""U_JENO""
+        FROM ""@PPRO"" a 
+        INNER JOIN ""@PPRO1"" b 
+            ON b.""DocEntry"" = a.""DocEntry""
+        WHERE 
+            b.""U_EmpCode"" IN ({inClause})
+            AND a.""U_Year"" = '{this.cmbYear.Value}'
+            AND a.""U_Month"" = '{this.cmbMonth.Value}'
+        ORDER BY b.""U_EmpCode"" ASC";
+
                     rsetProcessedQuery.DoQuery(ProcessedJEQuery);
+
                     if (rsetProcessedQuery.RecordCount > 0)
                     {
                         while (!rsetProcessedQuery.EoF)
@@ -1591,16 +1581,17 @@ namespace Payroll
                                 DocNum = rsetProcessedQuery.Fields.Item("DocNum").Value,
                                 JournalEntryNo = rsetProcessedQuery.Fields.Item("U_JENO").Value,
                             };
+
                             ProcessedJEData.Add(_item);
                             rsetProcessedQuery.MoveNext();
                         }
                     }
                 }
 
-            
 
-                    //var ProcessedList = GetProcessedData();
-                    row = 1;
+
+                //var ProcessedList = GetProcessedData();
+                row = 1;
 
 
 
@@ -1639,47 +1630,6 @@ namespace Payroll
         }
 
 
-  
-        void AddJournalEntryLines(double amount, string debitGL, string creditGL, string elementType, string JobTitle, string EmpType,DateTime docDate,string CostingCode, string CostingCode3, ref double totalAddtion, ref double totalDeduction)
-        {
-            if (amount > 0)
-            {
-                if (elementType == "Addition")
-                {
-                    JournalEntryLines.Add(new Journalentryline
-                    {
-                        AccountCode = debitGL,
-                        Debit = Math.Round(Convert.ToDouble(amount)),
-                        Credit = 0.0,
-                        DueDate = docDate,
-                        TaxDate = docDate,
-                        CostingCode = CostingCode,
-                        CostingCode3 = CostingCode3,
-                        U_JobTitle = JobTitle,
-                        U_EmpType = EmpType
-                    });
-                    totalAddtion = totalAddtion + amount;
-                }
-                    if (elementType == "Deduction")
-                    {
-
-                        JournalEntryLines.Add(new Journalentryline
-                        {
-                            AccountCode = creditGL,
-                            Debit = 0.0,
-                            Credit = Math.Round(Convert.ToDouble(amount)),
-                            DueDate = docDate,
-                            TaxDate = docDate,
-                            CostingCode = CostingCode,
-                            CostingCode3 = CostingCode3,
-                            U_JobTitle = JobTitle,
-                            U_EmpType = EmpType
-                        });
-                    totalDeduction= totalDeduction + amount;
-                    }
-                    }
-                         
-        }
 
 
         //private string GetAccessTokenRefresh(string Url,string clientId,string clientSecret,string refreshToken)

@@ -31,7 +31,7 @@ namespace Payroll.Models
         public int id { get; set; }
         public Employee employee { get; set; }
         public Professional_Datum professional_datum { get; set; }
-        public Financial_Datum financial_datum { get; set; }
+        //public Financial_Datum financial_datum { get; set; }
         public float days_worked { get; set; }
         public int month { get; set; }
         public int year { get; set; }
@@ -211,23 +211,7 @@ namespace Payroll.Models
         public string name { get; set; }
     }
 
-    public class Hierarchy_Group
-    {
-        public int id { get; set; }
-        public string name { get; set; }
-    }
 
-    public class Division
-    {
-        public object id { get; set; }
-        public object name { get; set; }
-    }
-
-    public class Business_Unit
-    {
-        public object id { get; set; }
-        public object name { get; set; }
-    }
 
     public class Segment
     {
@@ -235,11 +219,6 @@ namespace Payroll.Models
         public string name { get; set; } 
     }
 
-    public class Supervisor
-    {
-        public int? id { get; set; }
-        public string name { get; set; }
-    }
 
     public class Financial_Datum
     {
@@ -254,13 +233,8 @@ namespace Payroll.Models
         public Other_Exemption other_exemption { get; set; }
         public Basic_Salary basic_salary { get; set; }
         public Ss_Salary ss_salary { get; set; }
-        public string ss_participation_date { get; set; }
-        public string package_type { get; set; }
         public string status { get; set; }
-        public string effective_on { get; set; }
-        public string expires_on { get; set; }
-        public string created_at { get; set; }
-        public DateTime updated_at { get; set; }
+
         public Recurring_Transactions[] recurring_transactions { get; set; }
     }
 
@@ -289,7 +263,7 @@ namespace Payroll.Models
 
     public class Recurring_Transactions
     {
-        public int id { get; set; }
+        public int? id { get; set; }
         public Amount amount { get; set; }
         public Financial_Transaction_Type financial_transaction_type { get; set; }
         public string start_date { get; set; }
@@ -420,23 +394,17 @@ namespace Payroll.Models
 
     public class Salary_Transactions
     {
-        public int id { get; set; }
+        public int? id { get; set; } 
         public Amount1 amount { get; set; }
         public Full_Amount full_amount { get; set; }
         public Deducted_Amount deducted_amount { get; set; }
         public Absence_Amount1 absence_amount { get; set; }
-        public Unpaid_Amount unpaid_amount { get; set; }
         public Difference_Amount difference_amount { get; set; }
         public string transaction_type { get; set; }
-        public string payroll_status { get; set; }
-        public bool? exempted { get; set; }
         public object taxed { get; set; }
         public Reference_Object reference_object { get; set; }
-        public int object_id { get; set; }
-        public string object_type { get; set; }
-        public Transaction transaction { get; set; }
-        public object gl_identifier { get; set; }
-        public object clearance_account { get; set; }
+
+     
     }
 
     public class Amount1

@@ -6,6 +6,7 @@ using System.Data;
 using System.Drawing;
 using System.Diagnostics;
 using System.Windows.Forms;
+using System.Runtime.InteropServices;
 namespace Payroll
 {
 
@@ -132,11 +133,7 @@ namespace Payroll
                                 GlobalVariables.oPayrolProcess.MenuEvent(ref pVal, ref BubbleEvent);
                                 break;
                             }
-                            if (GlobalVariables.oForm.UniqueID == GlobalVariables.payrolpaymentID)
-                            {
-                                GlobalVariables.oPayrolPayment.MenuEvent(ref pVal, ref BubbleEvent);
-                                break;
-                            }
+                       
                             if (GlobalVariables.oForm.UniqueID == GlobalVariables.gldeterminationID)
                             {
                                 GlobalVariables.oGldetermination.MenuEvent(ref pVal, ref BubbleEvent);
@@ -299,22 +296,7 @@ namespace Payroll
                     
                     }
 
-                    if (pVal.MenuUID == GlobalVariables.payrolpaymentID)
-                    {
-                        {
-
-                            if (GlobalVariables.oGFun.FormExist(GlobalVariables.payrolpaymentID))
-                            {
-                                oApplication.Forms.Item(GlobalVariables.payrolpaymentID).Visible = true;
-                                oApplication.Forms.Item(GlobalVariables.payrolpaymentID).Select();
-                            }
-                            else
-                            {
-                                GlobalVariables.oPayrolPayment.LoadPayrolPayment();
-                            }
-                        }
-                   
-                    }
+                  
 
                     if (pVal.MenuUID == GlobalVariables.uploaddataID)
                     {
@@ -421,10 +403,7 @@ namespace Payroll
                 {
                     GlobalVariables.oPayrolProcess.ItemEvent(GlobalVariables.payrolprocessID, ref pVal, ref BubbleEvent);
                 }
-                if (pVal.FormUID == GlobalVariables.payrolpaymentID)
-                {
-                    GlobalVariables.oPayrolPayment.ItemEvent(GlobalVariables.payrolpaymentID, ref pVal, ref BubbleEvent);
-                }
+          
                 if (pVal.FormUID == GlobalVariables.gldeterminationID)
                 {
                     GlobalVariables.oGldetermination.ItemEvent(GlobalVariables.gldeterminationID, ref pVal, ref BubbleEvent);
@@ -445,6 +424,7 @@ namespace Payroll
 
             catch (Exception ex)
             {
+                var a = ex.StackTrace;
                 oApplication.StatusBar.SetText(("Item Event Failed : " + ex.Message), SAPbouiCOM.BoMessageTime.bmt_Medium, SAPbouiCOM.BoStatusBarMessageType.smt_Warning);
             }
         }
@@ -470,10 +450,7 @@ namespace Payroll
                     GlobalVariables.oPayrolProcess.FormDataEvent(ref BusinessObjectInfo, ref BubbleEvent);
                 }
                 
-                if (BusinessObjectInfo.FormUID == GlobalVariables.payrolpaymentID)
-                {
-                    GlobalVariables.oPayrolPayment.FormDataEvent(ref BusinessObjectInfo, ref BubbleEvent);
-                }
+          
                 /*
                 if (BusinessObjectInfo.FormUID == GlobalVariables.paymentID)
                 {
@@ -549,10 +526,7 @@ namespace Payroll
                 {
                     GlobalVariables.oPayrolProcess.RightClickEvent(ref eventInfo, ref BubbleEvent);
                 }
-                if (eventInfo.FormUID == GlobalVariables.payrolpaymentID)
-                {
-                    GlobalVariables.oPayrolPayment.RightClickEvent(ref eventInfo, ref BubbleEvent);
-                }
+             
                 if (eventInfo.FormUID == GlobalVariables.glID)
                 {
                     GlobalVariables.oGL.RightClickEvent(ref eventInfo, ref BubbleEvent);

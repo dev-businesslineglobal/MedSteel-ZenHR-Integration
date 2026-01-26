@@ -103,12 +103,39 @@
   </PropertyGroup>
   <PropertyGroup />
   <ItemGroup>
+    <Reference Include="B1SLayer, Version=2.1.2.0, Culture=neutral, processorArchitecture=MSIL">
+      <HintPath>packages\B1SLayer.2.1.2\lib\netstandard2.0\B1SLayer.dll</HintPath>
+    </Reference>
+    <Reference Include="Flurl, Version=4.0.0.0, Culture=neutral, processorArchitecture=MSIL">
+      <HintPath>packages\Flurl.4.0.0\lib\net472\Flurl.dll</HintPath>
+    </Reference>
+    <Reference Include="Flurl.Http, Version=4.0.2.0, Culture=neutral, processorArchitecture=MSIL">
+      <HintPath>packages\Flurl.Http.4.0.2\lib\net461\Flurl.Http.dll</HintPath>
+    </Reference>
     <Reference Include="Microsoft.Bcl.AsyncInterfaces, Version=8.0.0.0, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51, processorArchitecture=MSIL">
       <HintPath>packages\Microsoft.Bcl.AsyncInterfaces.8.0.0\lib\net462\Microsoft.Bcl.AsyncInterfaces.dll</HintPath>
     </Reference>
     <Reference Include="Microsoft.CSharp" />
+    <Reference Include="Microsoft.Extensions.Caching.Abstractions, Version=6.0.0.1, Culture=neutral, PublicKeyToken=adb9793829ddae60, processorArchitecture=MSIL">
+      <HintPath>packages\Microsoft.Extensions.Caching.Abstractions.6.0.1\lib\net461\Microsoft.Extensions.Caching.Abstractions.dll</HintPath>
+    </Reference>
+    <Reference Include="Microsoft.Extensions.Caching.Memory, Version=6.0.0.3, Culture=neutral, PublicKeyToken=adb9793829ddae60, processorArchitecture=MSIL">
+      <HintPath>packages\Microsoft.Extensions.Caching.Memory.6.0.3\lib\net461\Microsoft.Extensions.Caching.Memory.dll</HintPath>
+    </Reference>
+    <Reference Include="Microsoft.Extensions.DependencyInjection.Abstractions, Version=6.0.0.0, Culture=neutral, PublicKeyToken=adb9793829ddae60, processorArchitecture=MSIL">
+      <HintPath>packages\Microsoft.Extensions.DependencyInjection.Abstractions.6.0.0\lib\net461\Microsoft.Extensions.DependencyInjection.Abstractions.dll</HintPath>
+    </Reference>
+    <Reference Include="Microsoft.Extensions.Logging.Abstractions, Version=6.0.0.4, Culture=neutral, PublicKeyToken=adb9793829ddae60, processorArchitecture=MSIL">
+      <HintPath>packages\Microsoft.Extensions.Logging.Abstractions.6.0.4\lib\net461\Microsoft.Extensions.Logging.Abstractions.dll</HintPath>
+    </Reference>
     <Reference Include="Microsoft.Extensions.ObjectPool, Version=6.0.3.0, Culture=neutral, PublicKeyToken=adb9793829ddae60, processorArchitecture=MSIL">
       <HintPath>packages\Microsoft.Extensions.ObjectPool.6.0.3\lib\net461\Microsoft.Extensions.ObjectPool.dll</HintPath>
+    </Reference>
+    <Reference Include="Microsoft.Extensions.Options, Version=6.0.0.1, Culture=neutral, PublicKeyToken=adb9793829ddae60, processorArchitecture=MSIL">
+      <HintPath>packages\Microsoft.Extensions.Options.6.0.1\lib\net461\Microsoft.Extensions.Options.dll</HintPath>
+    </Reference>
+    <Reference Include="Microsoft.Extensions.Primitives, Version=6.0.0.1, Culture=neutral, PublicKeyToken=adb9793829ddae60, processorArchitecture=MSIL">
+      <HintPath>packages\Microsoft.Extensions.Primitives.6.0.1\lib\net461\Microsoft.Extensions.Primitives.dll</HintPath>
     </Reference>
     <Reference Include="Microsoft.IdentityModel.Abstractions, Version=7.6.2.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35, processorArchitecture=MSIL">
       <HintPath>packages\Microsoft.IdentityModel.Abstractions.7.6.2\lib\net472\Microsoft.IdentityModel.Abstractions.dll</HintPath>
@@ -139,6 +166,7 @@
       <HintPath>packages\System.Buffers.4.5.1\lib\net461\System.Buffers.dll</HintPath>
     </Reference>
     <Reference Include="System.ComponentModel.Composition" />
+    <Reference Include="System.ComponentModel.DataAnnotations" />
     <Reference Include="System.Data" />
     <Reference Include="System.Data.DataSetExtensions" />
     <Reference Include="System.Deployment" />
@@ -209,6 +237,7 @@
     <Reference Include="System.Xml.Linq" />
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="Application Layer\Interfaces\IServiceLayerLogin.cs" />
     <Compile Include="Application Layer\Masters\Auth2.cs" />
     <Compile Include="Application Layer\Masters\Configuration.cs" />
     <Compile Include="Application Layer\Masters\Departments.cs" />
@@ -221,7 +250,6 @@
     <Compile Include="Application Layer\Transactions\ElementMasterData.cs" />
     <Compile Include="Application Layer\Transactions\ElementTransactions.cs" />
     <Compile Include="Application Layer\Transactions\PayrolList.cs" />
-    <Compile Include="Application Layer\Transactions\PayrolPayment.cs" />
     <Compile Include="Application Layer\Transactions\PayrolProcess.cs" />
     <Compile Include="Application Layer\Transactions\SapLogin.cs" />
     <Compile Include="Application Layer\Transactions\ViewJE.cs" />
@@ -234,18 +262,13 @@
     <Compile Include="Models\Branch.cs" />
     <Compile Include="Models\BranchSalary.cs" />
     <Compile Include="Models\ElementMasterData.cs" />
-    <Compile Include="Models\EmployeeList.cs" />
     <Compile Include="Models\EmployeeMasterData.cs" />
-    <Compile Include="Models\EmployeeSalaryInfo.cs" />
     <Compile Include="Models\FinancialTypes.cs" />
     <Compile Include="Models\JournalEntry.cs" />
-    <Compile Include="Models\PartailPayments.cs" />
-    <Compile Include="Models\Payroll.cs" />
-    <Compile Include="Models\Ping.cs" />
-    <Compile Include="Models\ProfitCenters.cs" />
     <Compile Include="Models\Salary.cs" />
+    <Compile Include="Models\UploadData.cs" />
+    <Compile Include="Models\ProfitCenters.cs" />
     <Compile Include="Models\URLS.cs" />
-    <Compile Include="Models\VendorPayments.cs" />
     <Compile Include="Models\ZenHREmployee.cs" />
     <Compile Include="MyNamespaceSupportForCSharp.cs" />
     <Compile Include="obj\Debug\TemporaryGeneratedFile_036C0B5B-1481-4323-8D20-8F5ADCB23D92.cs" />
@@ -262,6 +285,7 @@
       <DesignTime>True</DesignTime>
       <DependentUpon>Resources.resx</DependentUpon>
     </Compile>
+    <Compile Include="Services\SLConnectionWrapper.cs" />
     <Compile Include="Settings.cs" />
   </ItemGroup>
   <ItemGroup>

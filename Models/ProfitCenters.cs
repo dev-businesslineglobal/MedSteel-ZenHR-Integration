@@ -14,6 +14,7 @@ namespace Payroll.Models
         public DateTime? EffectiveFrom { get; set; }
         public string EffectiveTo { get; set; }
         public string InWhichDimension { get; set; }
+        public string U_EmployeeID { get; set; }
     }
 
 }

@@ -59,9 +59,7 @@ namespace Payroll
         public static string payrolprocessxml = "Presentation_Layer.Transactions.PayrolProcess.xml";
         public static PayrolProcess oPayrolProcess = new PayrolProcess();
 
-        public static string payrolpaymentID = "PPRO1";
-        public static string payrolpaymentxml = "Presentation_Layer.Transactions.PayrolPayment.xml";
-        public static PayrolPayment oPayrolPayment = new PayrolPayment();
+
 
         public static string elementtransactionID = "PETR";
         public static string elementtransactionxml = "Presentation_Layer.Transactions.ElementTransactions.xml";

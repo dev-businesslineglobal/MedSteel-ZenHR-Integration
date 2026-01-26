@@ -52,12 +52,7 @@ namespace Payroll
                 cmbPaidCategory.ExpandType = SAPbouiCOM.BoExpandType.et_DescriptionOnly;
                 cmbPaidCategory.Item.DisplayDesc = true;
 
-                SAPbouiCOM.ComboBox cmbCalcFrom = frmElement.Items.Item("cmbCalcFrm").Specific;
-                cmbCalcFrom.ExpandType = SAPbouiCOM.BoExpandType.et_DescriptionOnly;
-                cmbCalcFrom.Item.DisplayDesc = true;
-
-                cmbCalcFrom.Select(0, SAPbouiCOM.BoSearchKey.psk_Index);
-
+      
                 frmElement.Freeze(false);
                 frmElement.ActiveItem = "t_code";
             }

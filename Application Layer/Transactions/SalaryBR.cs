@@ -46,49 +46,63 @@ namespace Payroll
                 {
                     if (globaldata.breakDownList != null)
                     {
+                        // Clear existing rows
                         this.dtSalaryBR.Rows.Clear();
 
-                        int index1 = this.dtSalaryBR.Rows.Count;
+                        // ------------------------------
+                        // Add Basic Salary Row
+                        // ------------------------------
                         this.dtSalaryBR.Rows.Add(1);
-                        this.dtSalaryBR.SetValue("ElCode", index1, "Salary");
-                        this.dtSalaryBR.SetValue("ElName", index1, "Basic Salary");
-                        this.dtSalaryBR.SetValue("DRAmt", index1, globaldata.basicSalary);
+                        int idx = this.dtSalaryBR.Rows.Count - 1;
 
+                        this.dtSalaryBR.SetValue("ElCode", idx, "Salary");
+                        this.dtSalaryBR.SetValue("ElName", idx, "Basic Salary");
+                        this.dtSalaryBR.SetValue("DRAmt", idx, globaldata.basicSalary.ToString() ?? "0");
 
+                        // ------------------------------
+                        // Add Breakdown List (Additions / Deductions)
+                        // ------------------------------
                         foreach (var item in globaldata.breakDownList)
                         {
-
-                            int index = this.dtSalaryBR.Rows.Count;
                             this.dtSalaryBR.Rows.Add(1);
-                            this.dtSalaryBR.SetValue("ElCode", index, item.elementCode);
-                            this.dtSalaryBR.SetValue("ElName", index, item.elementName);
-                            if (item.transaction_type == "deductions" || item.transaction_type == "company_contributions" || item.transaction_type == "Tax")
+                            idx = this.dtSalaryBR.Rows.Count - 1;
+
+                            this.dtSalaryBR.SetValue("ElCode", idx, item.elementCode );
+                            this.dtSalaryBR.SetValue("ElName", idx, item.elementName );
+
+                            string amount = item.amount.ToString() ?? "0";
+                            string transType = item.transaction_type?.ToLower() ?? "";
+
+                            if (transType == "deductions" ||
+                                transType == "company_contributions" ||
+                                transType == "SocialSecurity" ||
+                                transType == "tax")
                             {
-                                this.dtSalaryBR.SetValue("CRAmt", index, item.amount.ToString());
-
-
+                                this.dtSalaryBR.SetValue("CRAmt", idx, amount);
                             }
                             else
                             {
-                                this.dtSalaryBR.SetValue("DRAmt", index, item.amount.ToString());
-
+                                this.dtSalaryBR.SetValue("DRAmt", idx, amount);
                             }
-
-
                         }
-                        foreach (var item in globaldata.absenceDetails)
+
+                        // ------------------------------
+                        // Add Absence Details
+                        // ------------------------------
+                        if (globaldata.absenceDetails != null)
                         {
+                            foreach (var item in globaldata.absenceDetails)
+                            {
+                                this.dtSalaryBR.Rows.Add(1);
+                                idx = this.dtSalaryBR.Rows.Count - 1;
 
-                            int index = this.dtSalaryBR.Rows.Count;
-                            this.dtSalaryBR.Rows.Add(1);
-                            this.dtSalaryBR.SetValue("ElCode", index, item.id.ToString());
-                            this.dtSalaryBR.SetValue("ElName", index, item.type.ToString());
-
-                            this.dtSalaryBR.SetValue("DRAmt", index, item.amount.ToString());
-
-
+                                this.dtSalaryBR.SetValue("ElCode", idx, item.id.ToString() ?? "");
+                                this.dtSalaryBR.SetValue("ElName", idx, item.type ?? "");
+                                this.dtSalaryBR.SetValue("DRAmt", idx, item.amount.ToString() ?? "0");
+                            }
                         }
                     }
+
                 }
 
                 if (this.payrolldata != null)
@@ -108,7 +122,7 @@ namespace Payroll
                             this.dtSalaryBR.Rows.Add(1);
                             this.dtSalaryBR.SetValue("ElCode", index, item.elementCode);
                             this.dtSalaryBR.SetValue("ElName", index, item.elementName);
-                            if (item.transaction_type == "deductions" || item.transaction_type == "company_contributions" || item.transaction_type == "Tax")
+                            if (item.transaction_type == "deductions" || item.transaction_type == "company_contributions" || item.transaction_type == "SocialSecurity" || item.transaction_type == "Tax")
                             {
                                 this.dtSalaryBR.SetValue("CRAmt", index, item.amount.ToString());
 

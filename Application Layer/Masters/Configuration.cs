@@ -1,4 +1,6 @@
-﻿using Microsoft.IdentityModel.Tokens;
+﻿using B1SLayer;
+using InterBranch.Services;
+using Microsoft.IdentityModel.Tokens;
 using Newtonsoft.Json.Linq;
 using Payroll.Application_Layer.Masters;
 using Payroll.Application_Layer.Transactions;
@@ -11,8 +13,11 @@ using System.Drawing;
 using System.Drawing.Drawing2D;
 using System.Linq;
 using System.Text;
+using System.Text.Json.Serialization;
+using System.Text.Json;
 using System.Threading.Tasks;
 using System.Windows.Forms;
+using static System.Net.WebRequestMethods;
 
 namespace Payroll
 {
@@ -28,11 +33,13 @@ namespace Payroll
         private SAPbouiCOM.ChooseFromList oCFL = null;
         private SAPbouiCOM.Matrix oMatrix;
         private SAPbouiCOM.PictureBox oPicture;
-        private SAPbouiCOM.ComboBox cmbDepartment;
+        private SAPbouiCOM.ComboBox cmbDepartment,cmbDimcode;
         SAPbobsCOM.Recordset oRecordSet;
         string query = "";
         DateTime validity;
         string accessTokens = "";
+        SLConnectionWrapper sl;
+        int row = 0;
 
 
         SAPbouiCOM.StaticText oStatic;
@@ -54,6 +61,7 @@ namespace Payroll
                 Username = frmConfiguration.Items.Item("Item_11").Specific;
                 Password = frmConfiguration.Items.Item("Item_14").Specific;
                 edBranch = frmConfiguration.Items.Item("Item_17").Specific;
+                cmbDimcode = frmConfiguration.Items.Item("cmbDim").Specific;
                 InitForm();
                 string baseDirectory = AppDomain.CurrentDomain.BaseDirectory;
                 frmConfiguration.EnableMenu("1292", true);
@@ -69,13 +77,15 @@ namespace Payroll
         {
             try
             {
+                string dimCode = string.Empty;
                 frmConfiguration.Freeze(true);
                 SAPbobsCOM.Recordset rset;
-                string strQuery = @"SELECT ""U_URL"",""U_ID"",""U_Secret"",""U_Code"",""U_Access"",""U_Validity"",""U_Refresh"",""U_Redirect"",""U_SURL"",""U_Username"",""U_Password"",""U_Branch"" FROM ""@BLC_OCONF"" WHERE ""Code""='ZH'";
+                string strQuery = @"SELECT ""U_URL"",""U_ID"",""U_Secret"",""U_Code"",""U_Access"",""U_Validity"",""U_Refresh"",""U_Redirect"",""U_SURL"",""U_Username"",""U_Password"",""U_Branch"",""U_DimCode"" FROM ""@BLC_OCONF"" WHERE ""Code""='ZH'";
                 //string strQuery = @"SELECT ""U_URL"",""U_ID"",""U_Secret"",""U_Code"",""U_Access"",""U_Validity"",""U_Refresh"",""U_Redirect"" ,""U_SURL"",""U_Username"",""U_Password"", ""U_Branch"" FROM ""@BLC_OCONF"" where ""Code""='ZH'";
                 rset =GlobalVariables.oGFun.DoQuery(strQuery);
                 if (rset.RecordCount>0)
                 {
+                    dimCode= rset.Fields.Item("U_DimCode").Value;
                     url.Value = rset.Fields.Item("U_URL").Value;
                     clientID.Value = rset.Fields.Item("U_ID").Value;
                     clientSecret.Value = rset.Fields.Item("U_Secret").Value;
@@ -88,6 +98,8 @@ namespace Payroll
                     Username.Value = rset.Fields.Item("U_Username").Value;
                     Password.Value = rset.Fields.Item("U_Password").Value;
                     edBranch.Value = rset.Fields.Item("U_Branch").Value;
+                    if (!string.IsNullOrWhiteSpace(dimCode))
+                        cmbDimcode.Select(dimCode, BoSearchKey.psk_ByValue);
                 }
            
                 frmConfiguration.Freeze(false);
@@ -175,29 +187,7 @@ namespace Payroll
                                                     GlobalVariables.oGFun.DoQuery(query);
 
                                                 }
-                                                //string accessToken =this.accessToken.Value;
-                                                //string baseUrl = "https://api.zenhr.com/integration/v1/";
-
-                                                //GlobalFunctions oFGN = new GlobalFunctions();
-                                                //string Connection = oFGN.FetchData($"{baseUrl}ping", accessToken);
-                                                //if (Connection !=null)
-                                                //{
-                                                //    var response = oFGN.ParseDataFromJwtToken<Ping>(Connection.ToString());
-                                                //    if (response.data.ping == "Pong")
-                                                //    {
-                                                //        EventHandler.oApplication.StatusBar.SetText("Successfully Connected to ZenHR.", SAPbouiCOM.BoMessageTime.bmt_Long, SAPbouiCOM.BoStatusBarMessageType.smt_Success);
-
-                                                //    }
-                                                //    else
-                                                //    {
-                                                //        EventHandler.oApplication.StatusBar.SetText("Unable to Connect to ZenHR. Please Check the accessToken or API Settings.", SAPbouiCOM.BoMessageTime.bmt_Long, SAPbouiCOM.BoStatusBarMessageType.smt_Error);
-                                                //    }
-                                                //}
-                                                //else
-                                                //{
-                                                //    EventHandler.oApplication.StatusBar.SetText("Unable to Connect to ZenHR. Please Check the accessToken or API Settings.", SAPbouiCOM.BoMessageTime.bmt_Long, SAPbouiCOM.BoStatusBarMessageType.smt_Error);
-
-                                                //}
+                                              
 
 
                                             }
@@ -248,12 +238,36 @@ namespace Payroll
                                         {
                                             if(pVal.BeforeAction == false)
                                             {
-                                                GetRefreshAccessToken(out accessTokens);
-                                                if (accessTokens != null)
+                                                try
                                                 {
-                                                    SyncFinancialTypes();
+                                                    sl = new SLConnectionWrapper(this.serviceLyerUrl.Value);
 
+                                                    bool loggedIn = sl.LoginAsync(this.Username.Value, this.Password.Value, GlobalVariables.oCompany.CompanyDB).GetAwaiter().GetResult();
+
+                                                    if (!loggedIn)
+                                                    {
+                                                        throw new Exception("Service Layer Login failed!");
+                                                    }
+
+                                                    GetRefreshAccessToken(out accessTokens);
+                                                    if (accessTokens != null)
+                                                    {
+                                                        SyncFinancialTypes();
+
+                                                    }else
+                                                    {
+                                                        throw new Exception("Failed to Login ZenHR");
+
+                                                    }
+                                                    sl.LogoutAsync().GetAwaiter().GetResult();
                                                 }
+                                                catch (Exception ex)
+                                                {
+                                                    sl.LogoutAsync().GetAwaiter().GetResult();
+
+                                                    throw ex;
+                                                }
+
                                             }
                                    
                                             break;
@@ -605,48 +619,35 @@ namespace Payroll
 
         private  void SyncFinancialTypes()
         {
-            
+
             try
             {
-                int row = 0;
-                List<SapLogin> list = new List<SapLogin>();
+
+
                 string empUrl = $"{URLS.branchUrl}/{edBranch.Value}/financial_transaction_types";
-                GlobalFunctions oFGN = new GlobalFunctions();
-                //oStatic.Caption = "Please wait, fetching data from API...";
                 var types = OAuthHelper.GetData<FinancialTypes>(empUrl, accessTokens.ToString());
-                var log = new SapLogin
-                {
-                    CompanyDB = GlobalVariables.oCompany.CompanyDB,
-                    UserName = Username.Value,
-                    Password = Password.Value
-                };
                 var selectedTypes = types.data.Where(t => t.direction == "incomes" || t.direction == "deductions").ToList();
-
-
-                var b1Session = oFGN.PostJsonRequest<B1Session>(URLS.Login, log, "POST");
                 row = 1;
+
                 foreach (var item in selectedTypes)
                 {
-                    //oStatic.Caption = $@"Syncing Financial Types (Incomes) ({row} of {selectedTypes.Count})...";
-                    postIncome(item, b1Session.SessionId);
+                    postIncome(item);
 
                     row++;
                 }
-                //oStatic.Caption = "Incomes and Deductions Center Sync Complete.";
-
 
             }
             catch (Exception ex)
             {
+
                 EventHandler.oApplication.StatusBar.SetText(ex.Message.ToString(), SAPbouiCOM.BoMessageTime.bmt_Short, SAPbouiCOM.BoStatusBarMessageType.smt_Error);
             }
         }
 
-        private void postIncome(DatumFT _income, string sessionId)
+        private void postIncome(DatumFT _income)
         {
             try
             {
-                GlobalFunctions oFGN = new GlobalFunctions();
 
                 if (_income != null)
                 {
@@ -656,29 +657,30 @@ namespace Payroll
                     string elGroup = _income.direction == "incomes" ? "A" :
                              _income.direction == "deductions" ? "D" : "N";
 
-                    // ===================== 1️⃣ Check if record exists in SAP =====================
                     SAPbobsCOM.Recordset rset = GlobalVariables.oCompany.GetBusinessObject(SAPbobsCOM.BoObjectTypes.BoRecordset);
                     string query = $@"SELECT ""Code"" FROM ""@OEMD"" WHERE ""Code""='{code}'";
                     rset.DoQuery(query);
-
-                    // ===================== Building payload (UDT fields) to successfully getting Data on Master data UI =====================
                     var incomeData = new
                     {
-                        Code = code,                                     // unique code for SAP
-                        Name = name.Length > 50 ? name : name,     // trim name safely
+                        Code = code,                                    
+                        Name = name.Length > 50 ? name : name,     
                         U_ElGroup = elGroup,
-                        U_EType = "Recurring",                  // Default as requested
-                        U_ValTyp = "Variable",                  // Default as requested
+                        U_EType = "Recurring",                  
+                        U_ValTyp = "Variable",                 
                         U_PaidCat = "Salary",
                         U_Active = "Y"
                     };
+                    string json = JsonSerializer.Serialize(incomeData, new JsonSerializerOptions
+                    {
+                        WriteIndented = true,
+                        DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull
+                    });
 
-                    // ===================== 3️⃣ Create or Update in SAP =====================
                     if (rset.RecordCount > 0)
                     {
-                        // ✅ Record exists → Update
-                        string updateUrl = $"{URLS.incomeUrl}('{code}')";
-                        oFGN.PostJsonEmployeet<object>(updateUrl, incomeData, "PATCH", sessionId);
+                    
+                           sl.Connection.Request($"OEMD('{code}')").WithHeader("Content-Type", "application/json").WithHeader("Connection", "close").PatchStringAsync(json).GetAwaiter().GetResult();
+
 
                         EventHandler.oApplication.StatusBar.SetText(
                             $"✅ Updated Financial Type: {name}",
@@ -688,8 +690,7 @@ namespace Payroll
                     }
                     else
                     {
-                        // ❌ Record not exists → Create
-                        oFGN.PostJsonEmployeet<object>(URLS.incomeUrl, incomeData, "POST", sessionId);
+                        sl.Connection.Request($"OEMD").WithHeader("Content-Type", "application/json").WithHeader("Connection", "close").PostStringAsync(json).GetAwaiter().GetResult();
 
                         EventHandler.oApplication.StatusBar.SetText(
                             $"🆕 Created Financial Type: {name}",
@@ -739,6 +740,10 @@ namespace Payroll
                     oGeneralData.SetProperty("U_SURL", this.serviceLyerUrl.Value);
                     oGeneralData.SetProperty("U_Username", this.Username.Value);
                     oGeneralData.SetProperty("U_Password", this.Password.Value);
+                    if (cmbDimcode?.Selected != null && !string.IsNullOrWhiteSpace(cmbDimcode.Selected.Value))
+                    {
+                        oGeneralData.SetProperty("U_DimCode", cmbDimcode.Selected.Value);
+                    }
 
                     oGeneralService.Update(oGeneralData);
 
@@ -766,6 +771,10 @@ namespace Payroll
                     oGeneralData.SetProperty("U_SURL", this.serviceLyerUrl.Value);
                     oGeneralData.SetProperty("U_Username", this.Username.Value);
                     oGeneralData.SetProperty("U_Password", this.Password.Value);
+                    if (cmbDimcode?.Selected != null && !string.IsNullOrWhiteSpace(cmbDimcode.Selected.Value))
+                    {
+                        oGeneralData.SetProperty("U_DimCode", cmbDimcode.Selected.Value);
+                    }
 
                     oGeneralService.Add(oGeneralData);
 

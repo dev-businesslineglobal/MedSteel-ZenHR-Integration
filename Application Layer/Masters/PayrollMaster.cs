@@ -43,7 +43,6 @@ namespace Payroll
             try
             {
                 frmPayMaster.Freeze(true);
-                GlobalFunctions oFGN = new GlobalFunctions();
                 frmPayMaster.PaneLevel = 1;
                 SAPbobsCOM.Recordset rsetPayElement = GlobalVariables.oCompany.GetBusinessObject(SAPbobsCOM.BoObjectTypes.BoRecordset);
                 string strQuery = @"SELECT ""Code"",""Name"",""U_EType"" FROM ""@OEMD"" WHERE ""U_Active"" = 'Y'";
@@ -70,25 +69,7 @@ namespace Payroll
             }
         }
 
-        //public void RemoveMenuDisable()
-        //{
-        //    GlobalVariables.sQuery = "Declare @Palert Varchar(max) EXEC [@IND_Sp_MasterRemove] 'OPYE','" + frm.Items.Item("t_paycode").Specific.value + "' ,@Palert output select @Palert";
-        //    SAPbobsCOM.Recordset rsetLve = oGFun.DoQuery(GlobalVariables.sQuery);
-        //    if (rsetLve.RecordCount > 0)
-        //    {
-        //        string strresutl;
-        //        strresutl = rsetLve.Fields.Item(0).Value.ToString();
-        //        if (strresutl.Trim() != "0")
-        //        {
-        //            frmPayElement.EnableMenu("1283", false);
-        //        }
-        //        else
-        //        {
-        //            frmPayElement.EnableMenu("1283", true);
-        //        }
-        //    }
-        //}
-
+  
         public void DefineModesForFields()
         {
             try

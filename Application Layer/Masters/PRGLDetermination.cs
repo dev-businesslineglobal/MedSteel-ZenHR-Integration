@@ -4,13 +4,14 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using System.Windows.Forms;
 
 namespace Payroll
 {
     public class PRGLDetermination
     {
         SAPbouiCOM.Form frmGLDetermination;
-        SAPbouiCOM.ChooseFromList CFLOACT, CFLOACT1, CFLOACT2, CFLOACT3, CFLOACT4, CFLOACT5, CFLOACT6, CFLOACT7, CFLOACT8, CFLOACT9, CFLOACTAD, CFLOACTAC, CFLOACTDD, CFLOACTDC, CFLOACTCD, CFLOACTCC, CFLOACTLVD, CFLOACTLVC, CFLOACTLND, CFLOACTLNC, CFLOACTAVD, CFLOACTAVC, CFLOACTOVD, CFLOACTOVC,CFLOCash;
+        SAPbouiCOM.ChooseFromList CFLOACT, CFLOACT1, CFLOACT2, CFLOACT3, CFLOACT4, CFLOACT5, CFLOACT6, CFLOACT7, CFLOACT8, CFLOACT9, CFLOACTAD, CFLOACTAC, CFLOACTDD, CFLOACTDC, CFLOACTCD, CFLOACTCC, CFLOACTLVD, CFLOACTLVC, CFLOACTLND, CFLOACTLNC, CFLOACTAVD, CFLOACTAVC, CFLOACTOVD, CFLOACTOVC, CFLOCash, CFLOMCDAC, CFLOMCCAC;
         SAPbouiCOM.DBDataSource oDBDSHeader, oDBDSDetail;
         SAPbouiCOM.Conditions AcctConds;
         SAPbouiCOM.Condition AcctCond;
@@ -20,19 +21,19 @@ namespace Payroll
         SAPbobsCOM.GeneralData oSon = null;
         SAPbobsCOM.CompanyService sCmp = null;
         SAPbobsCOM.GeneralDataParams oGeneralParams;
-        SAPbouiCOM.DataTable dtAdd,dtDed,dtCont,dtLeave,dtLoan,dtAdv,dtOvt;
-        SAPbouiCOM.Matrix mtGeneric, mtAdd, mtDed, mtCont, mtLeave,  mtLoan, mtAdv, mtOVT;
-        SAPbouiCOM.EditText t_GLDCode, t_BasicDAC, t_BasicCAC, t_ArrDAC, t_ArrCAC, t_GRDAC, t_GRCAC, t_EOSDAC, t_EOSCAC, t_ITDAC, t_ITCAC,t_CashAC;
+        SAPbouiCOM.DataTable dtAdd, dtDed, dtCont, dtLeave, dtLoan, dtAdv, dtOvt;
+        SAPbouiCOM.Matrix mtGeneric, mtAdd, mtDed, mtCont, mtLeave, mtLoan, mtAdv, mtOVT;
+        SAPbouiCOM.EditText t_GLDCode, t_BasicDAC, t_BasicCAC, t_ArrDAC, t_ArrCAC, t_GRDAC, t_GRCAC, t_EOSDAC, t_EOSCAC, t_ITDAC, t_ITCAC, t_CashAC, t_MCDAC, t_MCCAC;
         private SAPbouiCOM.Folder fldadd;
         private SAPbouiCOM.Item b_Copy;
         private string matrixid;
         //SAPbouiCOM.ComboBox cmbPType;
         string strQuery, trnDate;
         private int ErrorCode, DocNum;
-        private string ErrorMessage, DocEntry,Mode,Old_GLDCode;
+        private string ErrorMessage, DocEntry, Mode, Old_GLDCode;
         double ApprovedAmount = 0;
         bool Copy_Flag = false;
-        SAPbobsCOM.Recordset rsetGLDReq,rsetPayElementHeader, rsetPayElementAdd, rsetPayElementDed, rsetPayElementCont, rsetPayElementLoan,rsetPayElementLeave,rsetPayElementAdv, rsetPayElementOvt;
+        SAPbobsCOM.Recordset rsetGLDReq, rsetPayElementHeader, rsetPayElementAdd, rsetPayElementDed, rsetPayElementCont, rsetPayElementLoan, rsetPayElementLeave, rsetPayElementAdv, rsetPayElementOvt;
         private Column colAddCode, colAddDesc, colAddDrc, colAddDrd, colAddCrc, colAddCrd, colAddGLT;
         private Column colDedCode, colDedDesc, colDedDrc, colDedDrd, colDedCrc, colDedCrd, colDedGLT;
         private Column colCntCode, colCntDesc, colCntDrc, colCntDrd, colCntCrc, colCntCrd, colCntGLT;
@@ -60,7 +61,7 @@ namespace Payroll
 
                 mtAdd = frmGLDetermination.Items.Item("mtAdd").Specific;
                 mtDed = frmGLDetermination.Items.Item("mtDed").Specific;
-                mtCont= frmGLDetermination.Items.Item("mtCont").Specific;
+                mtCont = frmGLDetermination.Items.Item("mtCont").Specific;
                 mtLeave = frmGLDetermination.Items.Item("mtLeave").Specific;
                 mtLoan = frmGLDetermination.Items.Item("mtLoan").Specific;
                 mtAdv = frmGLDetermination.Items.Item("mtAdv").Specific;
@@ -183,30 +184,20 @@ namespace Payroll
                 mtOVT.Columns.Item("colOvtCrd").DataBind.Bind("dtOvt", "dtOVTCD");
                 mtOVT.Columns.Item("colOvtGLT").DataBind.Bind("dtOvt", "dtOVTGLT");
 
-
-
-
-                //mtLnreq.Columns.Item("colDocNum").DataBind.Bind("dtPLNR", "dtDocNum");
-                //mtLnreq.Columns.Item("colDocDate").DataBind.Bind("dtPLNR", "dtDocDate");
-                //mtLnreq.Columns.Item("colLType").DataBind.Bind("dtPLNR", "dtLType");
-                //mtLnreq.Columns.Item("colReqDate").DataBind.Bind("dtPLNR", "dtReqDate");
-                //mtLnreq.Columns.Item("colReqAmt").DataBind.Bind("dtPLNR", "dtReqAmt");
-                //mtLnreq.Columns.Item("colAppAmt").DataBind.Bind("dtPLNR", "dtAppAmt");
-                //mtLnreq.Columns.Item("colInst").DataBind.Bind("dtPLNR", "dtInst");
-                //mtLnreq.Columns.Item("colPayType").DataBind.Bind("dtPLNR", "dtPayType");
-                //mtLnreq.Columns.Item("colODocNum").DataBind.Bind("dtPLNR", "dtODocNum");
-                //mtLnreq.Columns.Item("colActCode").DataBind.Bind("dtPLNR", "dtActCode");
-
                 t_GLDCode = frmGLDetermination.Items.Item("t_GLDCode").Specific;
                 t_BasicDAC = frmGLDetermination.Items.Item("t_BasicDAC").Specific;
                 t_BasicCAC = frmGLDetermination.Items.Item("t_BasicCAC").Specific;
                 t_ArrDAC = frmGLDetermination.Items.Item("t_ArrDAC").Specific;
                 t_ArrCAC = frmGLDetermination.Items.Item("t_ArrCAC").Specific;
-             
-
+                t_GRDAC = frmGLDetermination.Items.Item("t_GRDAC").Specific;
+                t_GRCAC = frmGLDetermination.Items.Item("t_GRCAC").Specific;
+                t_EOSDAC = frmGLDetermination.Items.Item("t_EOSDAC").Specific;
+                t_EOSCAC = frmGLDetermination.Items.Item("t_EOSCAC").Specific;
                 t_ITDAC = frmGLDetermination.Items.Item("t_ITDAC").Specific;
                 t_ITCAC = frmGLDetermination.Items.Item("t_ITCAC").Specific;
                 t_CashAC = frmGLDetermination.Items.Item("t_CashAC").Specific;
+                t_MCDAC = frmGLDetermination.Items.Item("t_MCDAC").Specific;
+                t_MCCAC = frmGLDetermination.Items.Item("t_MCCAC").Specific;
 
                 t_GLDCode.ChooseFromListUID = "CFLPPRM";
                 t_GLDCode.ChooseFromListAlias = "Code";
@@ -264,11 +255,41 @@ namespace Payroll
                 AcctCond.CondVal = "Y";
                 CFLOACT4.SetConditions(AcctConds);
 
-               
+                t_GRDAC.ChooseFromListUID = "CFLOACT4";
+                t_GRDAC.ChooseFromListAlias = "AcctCode";
 
-             
+                CFLOACT5 = frmGLDetermination.ChooseFromLists.Item("CFLOACT5");
+                AcctConds = CFLOACT5.GetConditions();
+                AcctCond = AcctConds.Add();
+                AcctCond.Alias = "Postable";
+                AcctCond.Operation = SAPbouiCOM.BoConditionOperation.co_EQUAL;
+                AcctCond.CondVal = "Y";
+                CFLOACT5.SetConditions(AcctConds);
 
-             
+                t_GRCAC.ChooseFromListUID = "CFLOACT5";
+                t_GRCAC.ChooseFromListAlias = "AcctCode";
+
+                CFLOACT6 = frmGLDetermination.ChooseFromLists.Item("CFLOACT6");
+                AcctConds = CFLOACT6.GetConditions();
+                AcctCond = AcctConds.Add();
+                AcctCond.Alias = "Postable";
+                AcctCond.Operation = SAPbouiCOM.BoConditionOperation.co_EQUAL;
+                AcctCond.CondVal = "Y";
+                CFLOACT6.SetConditions(AcctConds);
+
+                t_EOSDAC.ChooseFromListUID = "CFLOACT6";
+                t_EOSDAC.ChooseFromListAlias = "AcctCode";
+
+                CFLOACT7 = frmGLDetermination.ChooseFromLists.Item("CFLOACT7");
+                AcctConds = CFLOACT7.GetConditions();
+                AcctCond = AcctConds.Add();
+                AcctCond.Alias = "Postable";
+                AcctCond.Operation = SAPbouiCOM.BoConditionOperation.co_EQUAL;
+                AcctCond.CondVal = "Y";
+                CFLOACT7.SetConditions(AcctConds);
+
+                t_EOSCAC.ChooseFromListUID = "CFLOACT7";
+                t_EOSCAC.ChooseFromListAlias = "AcctCode";
 
                 CFLOACT8 = frmGLDetermination.ChooseFromLists.Item("CFLOACT8");
                 AcctConds = CFLOACT8.GetConditions();
@@ -457,9 +478,32 @@ namespace Payroll
                 t_CashAC.ChooseFromListUID = "CFLCASHAC";
                 t_CashAC.ChooseFromListAlias = "AcctCode";
 
+                CFLOMCDAC = frmGLDetermination.ChooseFromLists.Item("CFLMCDAC");
+                AcctConds = CFLOMCDAC.GetConditions();
+                AcctCond = AcctConds.Add();
+                AcctCond.Alias = "Postable";
+                AcctCond.Operation = SAPbouiCOM.BoConditionOperation.co_EQUAL;
+                AcctCond.CondVal = "Y";
+                CFLOMCDAC.SetConditions(AcctConds);
+
+                t_MCDAC.ChooseFromListUID = "CFLMCDAC";
+                t_MCDAC.ChooseFromListAlias = "AcctCode";
+
+                CFLOMCCAC = frmGLDetermination.ChooseFromLists.Item("CFLMCCAC");
+                AcctConds = CFLOMCCAC.GetConditions();
+                AcctCond = AcctConds.Add();
+                AcctCond.Alias = "Postable";
+                AcctCond.Operation = SAPbouiCOM.BoConditionOperation.co_EQUAL;
+                AcctCond.CondVal = "Y";
+                CFLOMCCAC.SetConditions(AcctConds);
+
+                t_MCCAC.ChooseFromListUID = "CFLMCCAC";
+                t_MCCAC.ChooseFromListAlias = "AcctCode";
+
                 DefineModesForFields();
                 InitForm();
-                frmGLDetermination.EnableMenu("1293",true);
+                frmGLDetermination.EnableMenu("1283", true);
+                frmGLDetermination.EnableMenu("1293", true);
 
             }
             catch (Exception ex)
@@ -478,17 +522,14 @@ namespace Payroll
                 frmGLDetermination.Freeze(false);
                 frmGLDetermination.PaneLevel = 1;
                 this.fldadd.Select();
-                frmGLDetermination.Mode = SAPbouiCOM.BoFormMode.fm_ADD_MODE;
-
                 rsetGLDReq = GlobalVariables.oCompany.GetBusinessObject(SAPbobsCOM.BoObjectTypes.BoRecordset);
 
                 strQuery = @"SELECT IFNULL(MAX(""DocNum""),0)+1 as ""DocNum"" from ""@PGDM""";
                 rsetGLDReq.DoQuery(strQuery);
                 Int32 vDocNum = rsetGLDReq.Fields.Item("DocNum").Value;
-                frmGLDetermination.Items.Item("t_DocNum").Specific.value = vDocNum;                
+                frmGLDetermination.Items.Item("t_DocNum").Specific.value = vDocNum;
                 frmGLDetermination.Settings.MatrixUID = "mtAdd";
                 mtAdd.LoadFromDataSource();
-                frmGLDetermination.Freeze(false);
                 dtAdd.Rows.Clear();
                 mtAdd.LoadFromDataSource();
                 dtDed.Rows.Clear();
@@ -505,6 +546,7 @@ namespace Payroll
                 mtOVT.LoadFromDataSource();
                 frmGLDetermination.Items.Item("t_GLDCode").Enabled = true;
                 frmGLDetermination.ActiveItem = "t_GLDCode";
+                frmGLDetermination.Freeze(false);
             }
             catch (Exception ex)
             {
@@ -526,217 +568,23 @@ namespace Payroll
             {
                 EventHandler.oApplication.StatusBar.SetText("DefineModesForFields Method Failed:" + ex.Message, SAPbouiCOM.BoMessageTime.bmt_Short, SAPbouiCOM.BoStatusBarMessageType.smt_Warning);
             }
-            
+
         }
-
-        //private void LoadAddmatrix()
-        //{
-        //    try
-        //    {
-        //        rsetPayElementAdd = GlobalVariables.oCompany.GetBusinessObject(SAPbobsCOM.BoObjectTypes.BoRecordset);
-        //        strQuery = "";
-        //        string vPayLoc = frmGLDetermination.Items.Item("t_GLDCode").Specific.value == "" ? "0" : frmGLDetermination.Items.Item("t_GLDCode").Specific.value;
-        //        strQuery = @"SELECT ""U_Payelm"",""U_Desc"" " +
-        //        @" from ""@PPRM"" m Inner Join ""@PPRM1"" d ON m.""Code""=d.""Code"" Left Join ""@OEMD"" p ON d.""U_Payelm""=p.""Code"" " +
-        //        @" Where m.""Code""='" + vPayLoc + @"' AND ""U_Payelm"" is not null AND m.""Canceled""='N' AND p.""U_ElGroup""='A' ";
-        //        rsetPayElementAdd.DoQuery(strQuery);
-        //        int aa = oDBDSDetail.Size;
-        //        for (int a = 0; a < aa; a++)
-        //        {
-        //            oDBDSDetail.RemoveRecord(0);
-        //        }
-        //        for (int i = 0; i < rsetPayElementAdd.RecordCount; i++)
-        //        {
-        //            oDBDSDetail.InsertRecord(i);
-        //            oDBDSDetail.SetValue("U_PECode", i, rsetPayElementAdd.Fields.Item("U_Payelm").Value);
-        //            oDBDSDetail.SetValue("U_PEDesc", i, rsetPayElementAdd.Fields.Item("U_Desc").Value);
-
-        //            rsetPayElementAdd.MoveNext();
-        //            }
-        //            mtAdd.LoadFromDataSource();
-        //        }
-        //    catch (Exception ex)
-        //    {
-        //        GlobalVariables.oApplication.StatusBar.SetText("Addition Load Matric Item Event Failed:" + ex.Message, SAPbouiCOM.BoMessageTime.bmt_Short, SAPbouiCOM.BoStatusBarMessageType.smt_Warning);
-        //    }
-        //}
-        //private void LoadDedmatrix()
-        //{
-        //    try
-        //    {
-                
-        //        rsetPayElementDed = GlobalVariables.oCompany.GetBusinessObject(SAPbobsCOM.BoObjectTypes.BoRecordset);
-        //        strQuery = "";
-        //        string vPayLoc = frmGLDetermination.Items.Item("t_GLDCode").Specific.value == "" ? "0" : frmGLDetermination.Items.Item("t_GLDCode").Specific.value;
-        //        strQuery = @"SELECT ""U_Payelm"",""U_Desc"" " +
-        //        @" from ""@PPRM"" m Inner Join ""@PPRM1"" d ON m.""Code""=d.""Code"" Left Join ""@OEMD"" p ON d.""U_Payelm""=p.""Code"" " +
-        //        @" Where m.""Code""='" + vPayLoc + @"' AND ""U_Payelm"" is not null AND m.""Canceled""='N' AND p.""U_ElGroup""='D' ";
-        //        rsetPayElementDed.DoQuery(strQuery);
-        //        int aa = oDBDSDetail.Size;
-        //        for (int a = 0; a < aa; a++)
-        //        {
-        //            oDBDSDetail.RemoveRecord(0);
-        //        }
-        //        for (int i = 0; i < rsetPayElementDed.RecordCount; i++)
-        //        {
-        //            oDBDSDetail.InsertRecord(i);
-        //            oDBDSDetail.SetValue("U_PECode", i, rsetPayElementDed.Fields.Item("U_Payelm").Value);
-        //            oDBDSDetail.SetValue("U_PEDesc", i, rsetPayElementDed.Fields.Item("U_Desc").Value);
-
-        //            rsetPayElementDed.MoveNext();
-        //        }
-        //        mtDed.LoadFromDataSource();
-        //    }
-        //    catch (Exception ex)
-        //    {
-        //        GlobalVariables.oApplication.StatusBar.SetText("Deduction Load Matrix Item Event Failed:" + ex.Message, SAPbouiCOM.BoMessageTime.bmt_Short, SAPbouiCOM.BoStatusBarMessageType.smt_Warning);
-        //    }
-        //}
-
-        //private void LoadContmatrix()
-        //{
-        //    try
-        //    {
-               
-        //        rsetPayElementCont = GlobalVariables.oCompany.GetBusinessObject(SAPbobsCOM.BoObjectTypes.BoRecordset);
-        //        strQuery = "";
-        //        string vPayLoc = frmGLDetermination.Items.Item("t_GLDCode").Specific.value == "" ? "0" : frmGLDetermination.Items.Item("t_GLDCode").Specific.value;
-        //        strQuery = @"SELECT ""U_Payelm"",""U_Desc"" " +
-        //        @" from ""@PPRM"" m Inner Join ""@PPRM1"" d ON m.""Code""=d.""Code"" Left Join ""@OEMD"" p ON d.""U_Payelm""=p.""Code"" " +
-        //        @" Where m.""Code""='" + vPayLoc + @"' AND ""U_Payelm"" is not null AND m.""Canceled""='N' AND p.""U_ElGroup""='C' ";
-        //        rsetPayElementCont.DoQuery(strQuery);
-        //        int aa = oDBDSDetail.Size;
-        //        for (int a = 0; a < aa; a++)
-        //        {
-        //            oDBDSDetail.RemoveRecord(0);
-        //        }
-        //        for (int i = 0; i < rsetPayElementCont.RecordCount; i++)
-        //        {
-        //            oDBDSDetail.InsertRecord(i);
-        //            oDBDSDetail.SetValue("U_PECode", i, rsetPayElementCont.Fields.Item("U_Payelm").Value);
-        //            oDBDSDetail.SetValue("U_PEDesc", i, rsetPayElementCont.Fields.Item("U_Desc").Value);
-
-        //            rsetPayElementCont.MoveNext();
-        //        }
-        //        mtCont.LoadFromDataSource();
-        //    }
-        //    catch (Exception ex)
-        //    {
-        //        GlobalVariables.oApplication.StatusBar.SetText("Contribution Load Matrix Item Event Failed:" + ex.Message, SAPbouiCOM.BoMessageTime.bmt_Short, SAPbouiCOM.BoStatusBarMessageType.smt_Warning);
-        //    }
-        //}
-        //private void LoadLeavematrix()
-        //{
-        //    try
-        //    {
-
-        //        //rsetPayElementCont = GlobalVariables.oCompany.GetBusinessObject(SAPbobsCOM.BoObjectTypes.BoRecordset);
-        //        //strQuery = "";
-        //        //string vPayLoc = frmGLDetermination.Items.Item("t_GLDCode").Specific.value == "" ? "0" : frmGLDetermination.Items.Item("t_GLDCode").Specific.value;
-        //        //strQuery = @"SELECT ""U_Payelm"",""U_Desc"" " +
-        //        //@" from ""@PPRM"" m Inner Join ""@PPRM1"" d ON m.""Code""=d.""Code"" Left Join ""@OEMD"" p ON d.""U_Payelm""=p.""Code"" " +
-        //        //@" Where m.""Code""='" + vPayLoc + @"' AND ""U_Payelm"" is not null AND m.""Canceled""='N' AND p.""U_ElGroup""='C' ";
-        //        //rsetPayElementCont.DoQuery(strQuery);
-        //        int aa = oDBDSDetail.Size;
-        //        for (int a = 0; a < aa; a++)
-        //        {
-        //            oDBDSDetail.RemoveRecord(0);
-        //        }
-        //        //for (int i = 0; i < rsetPayElementCont.RecordCount; i++)
-        //        //{
-        //            oDBDSDetail.InsertRecord(0);
-        //            oDBDSDetail.SetValue("U_PECode", 0, "LWOP");
-        //            oDBDSDetail.SetValue("U_PEDesc", 0, "Leave Without Pay");
-
-        //          //  rsetPayElementCont.MoveNext();
-        //        //}
-        //        mtLeave.LoadFromDataSource();
-        //    }
-        //    catch (Exception ex)
-        //    {
-        //        GlobalVariables.oApplication.StatusBar.SetText("Leave Load Matrix Item Event Failed:" + ex.Message, SAPbouiCOM.BoMessageTime.bmt_Short, SAPbouiCOM.BoStatusBarMessageType.smt_Warning);
-        //    }
-        //}
-
-        //private void LoadLoanmatrix()
-        //{
-        //    try
-        //    {
-
-        //        rsetPayElementLoan = GlobalVariables.oCompany.GetBusinessObject(SAPbobsCOM.BoObjectTypes.BoRecordset);
-        //        strQuery = "";
-        //        string vPayLoc = frmGLDetermination.Items.Item("t_GLDCode").Specific.value == "" ? "0" : frmGLDetermination.Items.Item("t_GLDCode").Specific.value;
-        //        strQuery = @"SELECT ""Code"",""Name"" " +
-        //        @" from ""@PLAD"" m  Where m.""Code"" is not null AND m.""Canceled""='N' ";
-        //        rsetPayElementLoan.DoQuery(strQuery);
-        //        int aa = oDBDSDetail.Size;
-        //        for (int a = 0; a < aa; a++)
-        //        {
-        //            oDBDSDetail.RemoveRecord(0);
-        //        }
-        //        for (int i = 0; i < rsetPayElementLoan.RecordCount; i++)
-        //        {
-        //            oDBDSDetail.InsertRecord(i);
-        //            oDBDSDetail.SetValue("U_PECode", i, rsetPayElementLoan.Fields.Item("Code").Value);
-        //            oDBDSDetail.SetValue("U_PEDesc", i, rsetPayElementLoan.Fields.Item("Name").Value);
-
-        //            rsetPayElementLoan.MoveNext();
-        //        }
-        //        mtLoan.LoadFromDataSource();
-        //    }
-        //    catch (Exception ex)
-        //    {
-        //        GlobalVariables.oApplication.StatusBar.SetText("Loan Load Matrix Item Event Failed:" + ex.Message, SAPbouiCOM.BoMessageTime.bmt_Short, SAPbouiCOM.BoStatusBarMessageType.smt_Warning);
-        //    }
-        //}
-        //private void LoadAdvancematrix()
-        //{
-        //    try
-        //    {
-        //        int aa = oDBDSDetail.Size;
-        //        for (int a = 0; a < aa; a++)
-        //        {
-        //            oDBDSDetail.RemoveRecord(0);
-        //        }
-                
-        //        oDBDSDetail.InsertRecord(0);
-        //        oDBDSDetail.SetValue("U_PECode", 0, "ADVS");
-        //        oDBDSDetail.SetValue("U_PEDesc", 0, "Advance Against Salary");
-        //        mtAdv.LoadFromDataSource();
-        //    }
-        //    catch (Exception ex)
-        //    {
-        //        GlobalVariables.oApplication.StatusBar.SetText("Advance Load Matrix Item Event Failed:" + ex.Message, SAPbouiCOM.BoMessageTime.bmt_Short, SAPbouiCOM.BoStatusBarMessageType.smt_Warning);
-        //    }
-        //}
-
         public bool ValidateAll()
         {
             bool ValidateAllRet = false;
             try
             {
-                if (frmGLDetermination.Mode == SAPbouiCOM.BoFormMode.fm_ADD_MODE)
+                if (frmGLDetermination.Items.Item("t_GLDCode").Specific.value.Equals(""))
                 {
-                    //if (!GlobalVariables.oGFun.isDuplicate(frmLoanDefination.Items.Item("t_code").Specific, "@OEMD", "Code", "Element Code"))
-                    //    return false;
+                    GlobalVariables.oApplication.StatusBar.SetText("Code Should Not be Left Empty", SAPbouiCOM.BoMessageTime.bmt_Short, SAPbouiCOM.BoStatusBarMessageType.smt_Error);
+                    return ValidateAllRet;
                 }
-
                 if (frmGLDetermination.Items.Item("t_GLDName").Specific.value.Equals(""))
                 {
                     GlobalVariables.oApplication.StatusBar.SetText("Description Should Not be Left Empty", SAPbouiCOM.BoMessageTime.bmt_Short, SAPbouiCOM.BoStatusBarMessageType.smt_Error);
-                    //return ValidateAllRet;
                     return ValidateAllRet;
                 }
-                // If frmPayElement.Items.Item("t_glaccnt").Specific.value.Equals("") Then
-                // oApplication.StatusBar.SetText("Expenses Account Should Not be Left Empty", SAPbouiCOM.BoMessageTime.bmt_Short, SAPbouiCOM.BoStatusBarMessageType.smt_Error)
-                // Exit Function
-                // End If
-
-                // If frmPayElement.Items.Item("t_intacc").Specific.value.Equals("") Then
-                // oApplication.StatusBar.SetText("Interium Account Should Not be Left Empty", SAPbouiCOM.BoMessageTime.bmt_Short, SAPbouiCOM.BoStatusBarMessageType.smt_Error)
-                // Exit Function
-                // End If
-
                 ValidateAllRet = true;
             }
             catch (Exception ex)
@@ -778,12 +626,9 @@ namespace Payroll
                                         {
                                             oDBDSHeader.SetValue("U_PMCode", oDBDSHeader.Offset, val);
                                             oDBDSHeader.SetValue("U_PMDesc", 0, oDataTable.GetValue("Name", 0));
-                                            //oDBDSHeader.SetValue("DocEntry", oDBDSHeader.Offset, "0");
                                             rsetGLDReq = GlobalVariables.oCompany.GetBusinessObject(SAPbobsCOM.BoObjectTypes.BoRecordset);
                                             strQuery = @"SELECT IFNULL(MAX(""DocEntry""),0) AS ""DocEntry"" FROM ""@PGDM"" WHERE ""U_PMCode"" = '" + val + "'";
                                             rsetGLDReq.DoQuery(strQuery);
-                                            //            string vDeptName = rsetLeavesReq.Fields.Item("Name").Value;
-                                            //            frmLeaveRequest.Items.Item("t_Dept").Specific.value = vDeptName;
                                             string DocEntry = Convert.ToString(rsetGLDReq.Fields.Item("DocEntry").Value);
                                             oDBDSHeader.SetValue("DocEntry", oDBDSHeader.Offset, DocEntry);
                                         }
@@ -791,9 +636,7 @@ namespace Payroll
                                         {
                                             oDBDSHeader.SetValue("U_BSDAC", oDBDSHeader.Offset, val);
                                             oDBDSHeader.SetValue("U_BSDAD", 0, oDataTable.GetValue("AcctName", 0));
-
                                         }
-                                        // t_GRDAC, t_GRCAC, t_EOSDAC, t_EOSCAC, t_ITDAC, t_ITCAC
                                         if (pVal.ItemUID == "t_BasicCAC")
                                         {
                                             oDBDSHeader.SetValue("U_BSCAC", oDBDSHeader.Offset, val);
@@ -843,6 +686,16 @@ namespace Payroll
                                         {
                                             oDBDSHeader.SetValue("U_CASHAC", oDBDSHeader.Offset, val);
                                             oDBDSHeader.SetValue("U_CASHAD", 0, oDataTable.GetValue("AcctName", 0));
+                                        }
+                                        if (pVal.ItemUID == "t_MCDAC")
+                                        {
+                                            oDBDSHeader.SetValue("U_MCDAC", oDBDSHeader.Offset, val);
+                                            oDBDSHeader.SetValue("U_MCDAD", 0, oDataTable.GetValue("AcctName", 0));
+                                        }
+                                        if (pVal.ItemUID == "t_MCCAC")
+                                        {
+                                            oDBDSHeader.SetValue("U_MCCAC", oDBDSHeader.Offset, val);
+                                            oDBDSHeader.SetValue("U_MCCAD", 0, oDataTable.GetValue("AcctName", 0));
                                         }
                                         if (pVal.ColUID == "colAddDrc")
                                         {
@@ -937,7 +790,7 @@ namespace Payroll
                             {
                                 EventHandler.oApplication.StatusBar.SetText("Choose From List Event Failed:" + ex.Message, SAPbouiCOM.BoMessageTime.bmt_Short, SAPbouiCOM.BoStatusBarMessageType.smt_Warning);
                             }
-                            
+
                             break;
                         }
 
@@ -949,9 +802,9 @@ namespace Payroll
                                 {
                                     case "1":
                                         {
+                                            //if (pVal.BeforeAction == true)
+                                            //    return;
                                             if (pVal.BeforeAction == true)
-                                                return;
-                                            if (pVal.BeforeAction == false)
                                             {
                                                 BubbleEvent = false;
                                                 if (frmGLDetermination.Mode == BoFormMode.fm_ADD_MODE || frmGLDetermination.Mode == BoFormMode.fm_UPDATE_MODE)
@@ -975,10 +828,6 @@ namespace Payroll
                                                     sCmp = GlobalVariables.oCompany.GetCompanyService();
                                                     oGeneralService = sCmp.GetGeneralService("PGDM");
                                                     oGeneralData = (SAPbobsCOM.GeneralData)oGeneralService.GetDataInterface(SAPbobsCOM.GeneralServiceDataInterfaces.gsGeneralData);
-
-                                                    //string RefNo = txtRef.Value;
-                                                    //string BSalary = oDBDSHeader.GetValue("U_BSalary", 0);
-                                                    //string GSalary = oDBDSHeader.GetValue("U_GSalary", 0);
                                                     oGeneralData.SetProperty("U_PMCode", oDBDSHeader.GetValue("U_PMCode", 0));
                                                     oGeneralData.SetProperty("U_PMDesc", oDBDSHeader.GetValue("U_PMDesc", 0));
                                                     oGeneralData.SetProperty("U_BSDAC", oDBDSHeader.GetValue("U_BSDAC", 0));
@@ -1003,6 +852,10 @@ namespace Payroll
                                                     oGeneralData.SetProperty("U_INTCAD", oDBDSHeader.GetValue("U_INTCAD", 0));
                                                     oGeneralData.SetProperty("U_CASHAC", oDBDSHeader.GetValue("U_CASHAC", 0));
                                                     oGeneralData.SetProperty("U_CASHAD", oDBDSHeader.GetValue("U_CASHAD", 0));
+                                                    oGeneralData.SetProperty("U_MCDAC", oDBDSHeader.GetValue("U_MCDAC", 0));
+                                                    oGeneralData.SetProperty("U_MCDAD", oDBDSHeader.GetValue("U_MCDAD", 0));
+                                                    oGeneralData.SetProperty("U_MCCAC", oDBDSHeader.GetValue("U_MCCAC", 0));
+                                                    oGeneralData.SetProperty("U_MCCAD", oDBDSHeader.GetValue("U_MCCAD", 0));
 
 
                                                     oSons = oGeneralData.Child("PGDM1");
@@ -1021,9 +874,6 @@ namespace Payroll
                                                                 string PayAddCC = Convert.ToString((mtAdd.Columns.Item(colAddCrc.UniqueID).Cells.Item(i).Specific as SAPbouiCOM.EditText).Value);
                                                                 string PayAddCD = Convert.ToString((mtAdd.Columns.Item(colAddCrd.UniqueID).Cells.Item(i).Specific as SAPbouiCOM.EditText).Value);
                                                                 string PayAddGLT = Convert.ToString((mtAdd.Columns.Item(colAddGLT.UniqueID).Cells.Item(i).Specific as SAPbouiCOM.EditText).Value);
-
-                                                                //string PaySel = (mtElements.Columns.Item(colSelect.UniqueID).Cells.Item(i).Specific as SAPbouiCOM.CheckBox).Checked == true ? "Y" : "N";
-                                                                //string PayValue = Convert.ToString((mtElements.Columns.Item(colPayVal.UniqueID).Cells.Item(i).Specific as SAPbouiCOM.EditText).Value);
                                                                 oSon.SetProperty("U_PECode", PayElmCode);
                                                                 oSon.SetProperty("U_PEDesc", PayElmDesc);
                                                                 oSon.SetProperty("U_PEGLDRC", PayAddDC);
@@ -1049,8 +899,6 @@ namespace Payroll
                                                                 string PayDedCD = Convert.ToString((mtDed.Columns.Item(colDedCrd.UniqueID).Cells.Item(i).Specific as SAPbouiCOM.EditText).Value);
                                                                 string PayDedGLT = Convert.ToString((mtDed.Columns.Item(colDedGLT.UniqueID).Cells.Item(i).Specific as SAPbouiCOM.EditText).Value);
 
-                                                                //string PaySel = (mtElements.Columns.Item(colSelect.UniqueID).Cells.Item(i).Specific as SAPbouiCOM.CheckBox).Checked == true ? "Y" : "N";
-                                                                //string PayValue = Convert.ToString((mtElements.Columns.Item(colPayVal.UniqueID).Cells.Item(i).Specific as SAPbouiCOM.EditText).Value);
                                                                 oSon.SetProperty("U_PECode", PayElmCode);
                                                                 oSon.SetProperty("U_PEDesc", PayElmDesc);
                                                                 oSon.SetProperty("U_PEGLDRC", PayDedDC);
@@ -1076,8 +924,6 @@ namespace Payroll
                                                                 string PayCntCD = Convert.ToString((mtCont.Columns.Item(colCntCrd.UniqueID).Cells.Item(i).Specific as SAPbouiCOM.EditText).Value);
                                                                 string PayCntGLT = Convert.ToString((mtCont.Columns.Item(colCntGLT.UniqueID).Cells.Item(i).Specific as SAPbouiCOM.EditText).Value);
 
-                                                                //string PaySel = (mtElements.Columns.Item(colSelect.UniqueID).Cells.Item(i).Specific as SAPbouiCOM.CheckBox).Checked == true ? "Y" : "N";
-                                                                //string PayValue = Convert.ToString((mtElements.Columns.Item(colPayVal.UniqueID).Cells.Item(i).Specific as SAPbouiCOM.EditText).Value);
                                                                 oSon.SetProperty("U_PECode", PayElmCode);
                                                                 oSon.SetProperty("U_PEDesc", PayElmDesc);
                                                                 oSon.SetProperty("U_PEGLDRC", PayCntDC);
@@ -1103,8 +949,6 @@ namespace Payroll
                                                                 string PayLvCD = Convert.ToString((mtLeave.Columns.Item(colLvCrd.UniqueID).Cells.Item(i).Specific as SAPbouiCOM.EditText).Value);
                                                                 string PayLvGLT = Convert.ToString((mtLeave.Columns.Item(colLvGLT.UniqueID).Cells.Item(i).Specific as SAPbouiCOM.EditText).Value);
 
-                                                                //string PaySel = (mtElements.Columns.Item(colSelect.UniqueID).Cells.Item(i).Specific as SAPbouiCOM.CheckBox).Checked == true ? "Y" : "N";
-                                                                //string PayValue = Convert.ToString((mtElements.Columns.Item(colPayVal.UniqueID).Cells.Item(i).Specific as SAPbouiCOM.EditText).Value);
                                                                 oSon.SetProperty("U_PECode", PayElmCode);
                                                                 oSon.SetProperty("U_PEDesc", PayElmDesc);
                                                                 oSon.SetProperty("U_PEGLDRC", PayLvDC);
@@ -1130,8 +974,6 @@ namespace Payroll
                                                                 string PayLnCD = Convert.ToString((mtLoan.Columns.Item(colLnCrd.UniqueID).Cells.Item(i).Specific as SAPbouiCOM.EditText).Value);
                                                                 string PayLnGLT = Convert.ToString((mtLoan.Columns.Item(colLnGLT.UniqueID).Cells.Item(i).Specific as SAPbouiCOM.EditText).Value);
 
-                                                                //string PaySel = (mtElements.Columns.Item(colSelect.UniqueID).Cells.Item(i).Specific as SAPbouiCOM.CheckBox).Checked == true ? "Y" : "N";
-                                                                //string PayValue = Convert.ToString((mtElements.Columns.Item(colPayVal.UniqueID).Cells.Item(i).Specific as SAPbouiCOM.EditText).Value);
                                                                 oSon.SetProperty("U_PECode", PayElmCode);
                                                                 oSon.SetProperty("U_PEDesc", PayElmDesc);
                                                                 oSon.SetProperty("U_PEGLDRC", PayLnDC);
@@ -1157,8 +999,6 @@ namespace Payroll
                                                                 string PayAdvCD = Convert.ToString((mtAdv.Columns.Item(colAdvCrd.UniqueID).Cells.Item(i).Specific as SAPbouiCOM.EditText).Value);
                                                                 string PayAdvGLT = Convert.ToString((mtAdv.Columns.Item(colAdvGLT.UniqueID).Cells.Item(i).Specific as SAPbouiCOM.EditText).Value);
 
-                                                                //string PaySel = (mtElements.Columns.Item(colSelect.UniqueID).Cells.Item(i).Specific as SAPbouiCOM.CheckBox).Checked == true ? "Y" : "N";
-                                                                //string PayValue = Convert.ToString((mtElements.Columns.Item(colPayVal.UniqueID).Cells.Item(i).Specific as SAPbouiCOM.EditText).Value);
                                                                 oSon.SetProperty("U_PECode", PayElmCode);
                                                                 oSon.SetProperty("U_PEDesc", PayElmDesc);
                                                                 oSon.SetProperty("U_PEGLDRC", PayAdvDC);
@@ -1184,9 +1024,6 @@ namespace Payroll
                                                                 string PayOvtCC = Convert.ToString((mtOVT.Columns.Item(colOvtCrc.UniqueID).Cells.Item(i).Specific as SAPbouiCOM.EditText).Value);
                                                                 string PayOvtCD = Convert.ToString((mtOVT.Columns.Item(colOvtCrd.UniqueID).Cells.Item(i).Specific as SAPbouiCOM.EditText).Value);
                                                                 string PayOvtGLT = Convert.ToString((mtOVT.Columns.Item(colOvtGLT.UniqueID).Cells.Item(i).Specific as SAPbouiCOM.EditText).Value);
-
-                                                                //string PaySel = (mtElements.Columns.Item(colSelect.UniqueID).Cells.Item(i).Specific as SAPbouiCOM.CheckBox).Checked == true ? "Y" : "N";
-                                                                //string PayValue = Convert.ToString((mtElements.Columns.Item(colPayVal.UniqueID).Cells.Item(i).Specific as SAPbouiCOM.EditText).Value);
                                                                 oSon.SetProperty("U_PECode", PayElmCode);
                                                                 oSon.SetProperty("U_PEDesc", PayElmDesc);
                                                                 oSon.SetProperty("U_PEGLDRC", PayOvtDC);
@@ -1197,13 +1034,8 @@ namespace Payroll
                                                             }
                                                         }
                                                     }
-
-                                                    // if (frmGLDetermination.Mode == BoFormMode.fm_ADD_MODE)
                                                     oGeneralService.Add(oGeneralData);
-                                                    //else if (frmGLDetermination.Mode == BoFormMode.fm_UPDATE_MODE)
-                                                    //  oGeneralService.Update(oGeneralData);
                                                     System.Media.SystemSounds.Asterisk.Play();
-                                                    
                                                     if (frmGLDetermination.Mode == BoFormMode.fm_UPDATE_MODE)
                                                     {
                                                         frmGLDetermination.Mode = BoFormMode.fm_OK_MODE;
@@ -1215,26 +1047,9 @@ namespace Payroll
                                                     }
                                                     else
                                                         frmGLDetermination.Mode = BoFormMode.fm_ADD_MODE;
-                                                    //if(frmGLDetermination.Mode == BoFormMode.fm_ADD_MODE)
-                                                    // frmGLDetermination.Mode = BoFormMode.fm_ADD_MODE;
-                                                    //else
-                                                    //    frmGLDetermination.Mode = BoFormMode.fm_OK_MODE;
-                                                    //ResetFormValues();
-                                                    //frmGLDetermination.ActiveItem = "t_GLDCode";
-                                                    //this.t_GLDCode.Item.Enabled = true;
-                                                    //return;
-                                                    //Environment.Exit(0);
-                                                }
-                                                //else if (frmGLDetermination.Mode == BoFormMode.fm_FIND_MODE)
-                                                //{
-                                                   // PopulateMatrixAll();
-                                                    //frmGLDetermination.Mode = BoFormMode.fm_UPDATE_MODE;
-                                                    //this.Mode = "Find";
-                                                //}
 
+                                                }
                                             }
-                                            //else
-                                              //  BubbleEvent = false;
                                             break;
 
                                         }
@@ -1243,8 +1058,6 @@ namespace Payroll
                                             if (b_Copy.Enabled == true)
                                             {
                                                 Old_GLDCode = frmGLDetermination.Items.Item("t_GLDCode").Specific.Value;
-                                                //frmGLDetermination.Items.Item("t_GLDCode").Specific.Value = "";
-                                                //frmGLDetermination.Items.Item("t_GLDName").Specific.Value = "";
                                                 //-------- Initializing Form 
                                                 if (Old_GLDCode != "")
                                                 {
@@ -1263,8 +1076,6 @@ namespace Payroll
                                                 }
                                             }
                                             //---- Ends
-
-
                                             break;
                                         }
                                 }
@@ -1273,37 +1084,9 @@ namespace Payroll
                             {
                                 EventHandler.oApplication.StatusBar.SetText("Click Event Failed:" + ex.Message, SAPbouiCOM.BoMessageTime.bmt_Short, SAPbouiCOM.BoStatusBarMessageType.smt_Warning);
                             }
-                            
+
                             break;
                         }
-
-                    //case SAPbouiCOM.BoEventTypes.et_ITEM_PRESSED:
-                    //    {
-                    //        try
-                    //        {
-                    //            switch (pVal.ItemUID)
-                    //            {
-                    //                case "1":
-                    //                    {
-                    //                        if (pVal.BeforeAction == false & pVal.ActionSuccess & frmGLDetermination.Mode == SAPbouiCOM.BoFormMode.fm_ADD_MODE)
-                    //                        {
-                    //                            InitForm();
-                    //                        }
-
-                    //                        break;
-                    //                    }
-
-                    //            }
-
-                    //        }
-                    //        catch (Exception ex)
-                    //        {
-                    //            EventHandler.oApplication.StatusBar.SetText("Item Pressed Event Failed:" + ex.Message, SAPbouiCOM.BoMessageTime.bmt_Short, SAPbouiCOM.BoStatusBarMessageType.smt_Warning);
-                    //        }
-                           
-                    //        break;
-                    //    }
-
                     case SAPbouiCOM.BoEventTypes.et_LOST_FOCUS:
                         {
                             try
@@ -1329,9 +1112,7 @@ namespace Payroll
                                                         {
                                                             PopulateMatrixAll();
                                                             frmGLDetermination.Items.Item("b_Copy").Enabled = true;
-                                                            //Copy_Flag = true;
-                                                            frmGLDetermination.Mode = BoFormMode.fm_UPDATE_MODE;
-
+                                                            frmGLDetermination.Mode = BoFormMode.fm_OK_MODE;
                                                         }
                                                         else
                                                         {
@@ -1339,7 +1120,7 @@ namespace Payroll
                                                             if (Copy_Flag == false)
                                                             {
                                                                 oDBDSHeader.SetValue("U_BSDAC", 0, "");
-                                                                oDBDSHeader.SetValue("U_BSDAD",0, "");
+                                                                oDBDSHeader.SetValue("U_BSDAD", 0, "");
                                                                 oDBDSHeader.SetValue("U_BSCAC", 0, "");
                                                                 oDBDSHeader.SetValue("U_BSCAD", 0, "");
                                                                 oDBDSHeader.SetValue("U_ARRDAC", 0, "");
@@ -1358,11 +1139,15 @@ namespace Payroll
                                                                 oDBDSHeader.SetValue("U_INTDAD", 0, "");
                                                                 oDBDSHeader.SetValue("U_INTCAC", 0, "");
                                                                 oDBDSHeader.SetValue("U_INTCAD", 0, "");
+                                                                oDBDSHeader.SetValue("U_MCDAC", 0, "");
+                                                                oDBDSHeader.SetValue("U_MCDAD", 0, "");
+                                                                oDBDSHeader.SetValue("U_MCCAC", 0, "");
+                                                                oDBDSHeader.SetValue("U_MCCAD", 0, "");
                                                                 LoadAllmatrixdata();
                                                                 rsetPayElementAdd = GlobalVariables.oCompany.GetBusinessObject(SAPbobsCOM.BoObjectTypes.BoRecordset);
                                                                 strQuery = @"SELECT ""AcctCode"",""AcctName"" FROM OACT WHERE ""AcctName"" LIKE 'General Cash%'";
                                                                 rsetPayElementAdd.DoQuery(strQuery);
-                                                                if(rsetPayElementAdd.RecordCount > 0)
+                                                                if (rsetPayElementAdd.RecordCount > 0)
                                                                 {
                                                                     oDBDSHeader.SetValue("U_CASHAC", 0, rsetPayElementAdd.Fields.Item("AcctCode").Value);
                                                                     oDBDSHeader.SetValue("U_CASHAD", 0, rsetPayElementAdd.Fields.Item("AcctName").Value);
@@ -1372,14 +1157,12 @@ namespace Payroll
                                                                     oDBDSHeader.SetValue("U_CASHAC", 0, "");
                                                                     oDBDSHeader.SetValue("U_CASHAD", 0, "");
                                                                 }
-                                                                //this.t_GLDCode.Item.Enabled = false;
                                                             }
-                                                            //frmGLDetermination.Mode = BoFormMode.fm_ADD_MODE;
                                                         }
                                                         //------- End populate matric -------
                                                     }
                                                 }
-                                                
+
                                             }
                                         }
                                         break;
@@ -1389,7 +1172,7 @@ namespace Payroll
                             catch (Exception ex)
                             {
                                 EventHandler.oApplication.StatusBar.SetText("Item Pressed Event Failed:" + ex.Message, SAPbouiCOM.BoMessageTime.bmt_Short, SAPbouiCOM.BoStatusBarMessageType.smt_Warning);
-                                }
+                            }
                             break;
                         }
                 }
@@ -1405,50 +1188,21 @@ namespace Payroll
         {
             try
             {
+                frmGLDetermination.Freeze(true);
                 rsetPayElementHeader = GlobalVariables.oCompany.GetBusinessObject(SAPbobsCOM.BoObjectTypes.BoRecordset);
                 strQuery = "";
                 string vPayLoc;
-                //if (frmGLDetermination.Items.Item("t_GLDCode").Specific.Value!="")
-                //{ 
-                
+
                 vPayLoc = oDBDSHeader.GetValue("U_PMCode", 0); //frmGLDetermination.Items.Item("t_GLDCode").Specific.value == "" ? "0" : frmGLDetermination.Items.Item("t_GLDCode").Specific.value;
-                    strQuery = @"SELECT ""DocNum"",""DocEntry"", ""U_PMCode"",""U_PMDesc"",""U_BSDAC"",""U_BSDAD"",""U_BSCAC"",""U_BSCAD"", " +
-                               @" ""U_ARRDAC"",""U_ARRDAD"",""U_ARRCAC"",""U_ARRCAD"",""U_GRDAC"",""U_GRDAD"",""U_GRCAC"",""U_GRCAD"", " +
-                               @" ""U_EOSDAC"",""U_EOSDAD"",""U_EOSCAC"",""U_EOSCAD"",""U_INTDAC"",""U_INTDAD"",""U_INTCAC"",""U_INTCAD"",""U_CASHAC"",""U_CASHAD"" " +
-                               @" from ""@PGDM"" m " +
-                               @" Where m.""U_PMCode""='" + vPayLoc + @"' AND m.""Canceled""='N' ";
+                strQuery = @"SELECT ""DocNum"",""DocEntry"", ""U_PMCode"",""U_PMDesc"",""U_BSDAC"",""U_BSDAD"",""U_BSCAC"",""U_BSCAD"", " +
+                           @" ""U_ARRDAC"",""U_ARRDAD"",""U_ARRCAC"",""U_ARRCAD"",""U_GRDAC"",""U_GRDAD"",""U_GRCAC"",""U_GRCAD"", " +
+                           @" ""U_EOSDAC"",""U_EOSDAD"",""U_EOSCAC"",""U_EOSCAD"",""U_INTDAC"",""U_INTDAD"",""U_INTCAC"",""U_INTCAD"",""U_CASHAC"",""U_CASHAD""," +
+                           @" ""U_MCDAC"",""U_MCDAD"",""U_MCCAC"",""U_MCCAD"" " +
+                           @" from ""@PGDM"" m " +
+                           @" Where m.""U_PMCode""='" + vPayLoc + @"' AND m.""Canceled""='N' ";
 
-                //    strQuery = @"SELECT ""DocNum"", ""U_PMCode"",""U_PMDesc"",""U_BSDAC"",""U_BSDAD"",""U_BSCAC"",""U_BSCAD"", " +
-                //@" ""U_ARRDAC"",""U_ARRDAD"",""U_ARRCAC"",""U_ARRCAD"",""U_GRDAC"",""U_GRDAD"",""U_GRCAC"",""U_GRCAD"", " +
-                //@" ""U_EOSDAC"",""U_EOSDAD"",""U_EOSCAC"",""U_EOSCAD"",""U_INTDAC"",""U_INTDAD"",""U_INTCAC"",""U_INTCAD"", " +
-                //@" ""U_PECode"",""U_PEDesc"",""U_PEGLDRC"",""U_PEGLDRD"",""U_PEGLCRC"",""U_PEGLCRD"",""U_GLDType"" " +
-                //@" from ""@PGDM"" m Inner Join ""@PGDM1"" d ON m.""DocEntry""=d.""DocEntry"" " +
-                //@" Where m.""U_PMCode""='" + vPayLoc + @"' AND m.""Canceled""='N' AND d.""U_GLDType""='Addition' ";
-                //}
-                //else if (frmGLDetermination.Items.Item("t_DocNum").Specific.Value!="")
-                //{
-                //    vPayLoc = frmGLDetermination.Items.Item("t_DocNum").Specific.value == "" ? "0" : frmGLDetermination.Items.Item("t_DocNum").Specific.value;
-                //    strQuery = @"SELECT ""DocNum"",""DocEntry"" ,""U_PMCode"",""U_PMDesc"",""U_BSDAC"",""U_BSDAD"",""U_BSCAC"",""U_BSCAD"", " +
-                //@" ""U_ARRDAC"",""U_ARRDAD"",""U_ARRCAC"",""U_ARRCAD"",""U_GRDAC"",""U_GRDAD"",""U_GRCAC"",""U_GRCAD"", " +
-                //@" ""U_EOSDAC"",""U_EOSDAD"",""U_EOSCAC"",""U_EOSCAD"",""U_INTDAC"",""U_INTDAD"",""U_INTCAC"",""U_INTCAD"" " +
-                //@" from ""@PGDM"" m " +
-                //@" Where m.""DocNum""=" + Convert.ToInt32(vPayLoc) + @" AND m.""Canceled""='N' ";
 
-                ////    strQuery = @"SELECT ""DocNum"", ""U_PMCode"",""U_PMDesc"",""U_BSDAC"",""U_BSDAD"",""U_BSCAC"",""U_BSCAD"", " +
-                ////@" ""U_ARRDAC"",""U_ARRDAD"",""U_ARRCAC"",""U_ARRCAD"",""U_GRDAC"",""U_GRDAD"",""U_GRCAC"",""U_GRCAD"", " +
-                ////@" ""U_EOSDAC"",""U_EOSDAD"",""U_EOSCAC"",""U_EOSCAD"",""U_INTDAC"",""U_INTDAD"",""U_INTCAC"",""U_INTCAD"", " +
-                ////@" ""U_PECode"",""U_PEDesc"",""U_PEGLDRC"",""U_PEGLDRD"",""U_PEGLCRC"",""U_PEGLCRD"",""U_GLDType"" " +
-                ////@" from ""@PGDM"" m Inner Join ""@PGDM1"" d ON m.""DocEntry""=d.""DocEntry"" " +
-                ////@" Where m.""DocNum""=" + Convert.ToInt32(vPayLoc) + @" AND m.""Canceled""='N' AND d.""U_GLDType""='Addition' ";
-
-                //}
                 rsetPayElementHeader.DoQuery(strQuery);
-
-                //int aa = oDBDSDetail.Size;
-                //for (int a = 0; a < aa; a++)
-                //{
-                //    oDBDSDetail.RemoveRecord(0);
-                //}
                 string vLocation = rsetPayElementHeader.Fields.Item("U_PMCode").Value;
                 oDBDSHeader.SetValue("DocNum", 0, rsetPayElementHeader.Fields.Item("DocNum").Value);
                 oDBDSHeader.SetValue("DocEntry", 0, rsetPayElementHeader.Fields.Item("DocEntry").Value);
@@ -1477,15 +1231,20 @@ namespace Payroll
                 oDBDSHeader.SetValue("U_CASHAC", 0, rsetPayElementHeader.Fields.Item("U_CASHAC").Value);
                 oDBDSHeader.SetValue("U_CASHAD", 0, rsetPayElementHeader.Fields.Item("U_CASHAD").Value);
 
+                oDBDSHeader.SetValue("U_MCDAC", 0, rsetPayElementHeader.Fields.Item("U_MCDAC").Value);
+                oDBDSHeader.SetValue("U_MCDAD", 0, rsetPayElementHeader.Fields.Item("U_MCDAD").Value);
+                oDBDSHeader.SetValue("U_MCCAC", 0, rsetPayElementHeader.Fields.Item("U_MCCAC").Value);
+                oDBDSHeader.SetValue("U_MCCAD", 0, rsetPayElementHeader.Fields.Item("U_MCCAD").Value);
+
                 rsetPayElementAdd = GlobalVariables.oCompany.GetBusinessObject(SAPbobsCOM.BoObjectTypes.BoRecordset);
                 strQuery = "";
                 strQuery = @"SELECT ""U_PECode"",""U_PEDesc"",""U_PEGLDRC"",""U_PEGLDRD"",""U_PEGLCRC"",""U_PEGLCRD"",""U_GLDType"" " +
                 @" from ""@PGDM"" m Inner Join ""@PGDM1"" d ON m.""DocEntry""=d.""DocEntry"" " +
-                @" Where m.""U_PMCode""='" + oDBDSHeader.GetValue("U_PMCode",0) + @"' AND m.""Canceled""='N' AND d.""U_GLDType""='Addition' 
+                @" Where m.""U_PMCode""='" + oDBDSHeader.GetValue("U_PMCode", 0) + @"' AND m.""Canceled""='N' AND d.""U_GLDType""='Addition' 
                 UNION ALL
                 SELECT ""Code"" AS ""U_PECode"",""Name"" AS  ""U_PEDesc"",'' ""U_PEGLDRC"",'' ""U_PEGLDRD"",'' ""U_PEGLCRC"",
                 '' ""U_PEGLCRD"",'Addition' ""U_GLDType"" FROM ""@OEMD""
-                WHERE ""U_ElGroup"" = 'A' AND ""U_PaidCat"" <> 'O' AND ""Code"" NOT IN (
+                WHERE (""U_ElGroup"" = 'A' OR ""U_ElGroup"" = 'R' ) AND ""U_PaidCat"" <> 'O' AND ""Code"" NOT IN (
                 SELECT d.""U_PECode""
                 from ""@PGDM"" m Inner Join ""@PGDM1"" d ON m.""DocEntry"" = d.""DocEntry""
                 Where m.""U_PMCode"" = '" + oDBDSHeader.GetValue("U_PMCode", 0) + @"' AND m.""Canceled"" = 'N' AND d.""U_GLDType"" = 'Addition') ";
@@ -1540,10 +1299,180 @@ namespace Payroll
 
                 ////--------------- End ---------------------
 
-             
+                ////--------------- Load Contribution Matrix Data --------
+                rsetPayElementCont = GlobalVariables.oCompany.GetBusinessObject(SAPbobsCOM.BoObjectTypes.BoRecordset);
+                strQuery = "";
+                strQuery = @"SELECT ""U_PECode"",""U_PEDesc"",""U_PEGLDRC"",""U_PEGLDRD"",""U_PEGLCRC"",""U_PEGLCRD"",""U_GLDType"" " +
+                @" from ""@PGDM"" m Inner Join ""@PGDM1"" d ON m.""DocEntry""=d.""DocEntry"" " +
+                @" Where m.""U_PMCode""='" + oDBDSHeader.GetValue("U_PMCode", 0) + @"' AND m.""Canceled""='N' AND d.""U_GLDType""='Cont' 
+                UNION ALL
+                SELECT ""Code"" AS ""U_PECode"",""Name"" AS  ""U_PEDesc"",'' ""U_PEGLDRC"",'' ""U_PEGLDRD"",'' ""U_PEGLCRC"",
+                '' ""U_PEGLCRD"",'Cont' ""U_GLDType"" FROM ""@OEMD""
+                WHERE ""U_ElGroup"" = 'C' AND ""Code"" NOT IN (
+                SELECT d.""U_PECode""
+                from ""@PGDM"" m Inner Join ""@PGDM1"" d ON m.""DocEntry"" = d.""DocEntry""
+                Where m.""U_PMCode"" = '" + oDBDSHeader.GetValue("U_PMCode", 0) + @"' AND m.""Canceled"" = 'N' AND d.""U_GLDType"" = 'Cont')";
+                rsetPayElementCont.DoQuery(strQuery);
+                dtCont.Rows.Clear();
+                for (int i = 0; i < rsetPayElementCont.RecordCount; i++)
+                {
+                    dtCont.Rows.Add(1);
+                    dtCont.SetValue("dtContPC", i, rsetPayElementCont.Fields.Item("U_PECode").Value);
+                    dtCont.SetValue("dtContPD", i, rsetPayElementCont.Fields.Item("U_PEDesc").Value);
+                    dtCont.SetValue("dtContDC", i, rsetPayElementCont.Fields.Item("U_PEGLDRC").Value);
+                    dtCont.SetValue("dtContDD", i, rsetPayElementCont.Fields.Item("U_PEGLDRD").Value);
+                    dtCont.SetValue("dtContCC", i, rsetPayElementCont.Fields.Item("U_PEGLCRC").Value);
+                    dtCont.SetValue("dtContCD", i, rsetPayElementCont.Fields.Item("U_PEGLCRD").Value);
+                    dtCont.SetValue("dtContGLT", i, rsetPayElementCont.Fields.Item("U_GLDType").Value);
+                    rsetPayElementCont.MoveNext();
+                }
+                mtCont.LoadFromDataSource();
+                //--------------- End --------------------------
+                //--------------- Load Leave Matrix data
+                rsetPayElementLeave = GlobalVariables.oCompany.GetBusinessObject(SAPbobsCOM.BoObjectTypes.BoRecordset);
+                strQuery = "";
+                strQuery = @"SELECT ""U_PECode"",""U_PEDesc"",""U_PEGLDRC"",""U_PEGLDRD"",""U_PEGLCRC"",""U_PEGLCRD"",""U_GLDType"" " +
+                @" from ""@PGDM"" m Inner Join ""@PGDM1"" d ON m.""DocEntry""=d.""DocEntry"" " +
+                @" Where m.""U_PMCode""='" + oDBDSHeader.GetValue("U_PMCode", 0) + @"' AND m.""Canceled""='N' AND d.""U_GLDType""='Leave' 
+                    UNION ALL
+                SELECT 'LENCASH' ""U_PECode"",'Leave Encashment' ""U_PEDesc"",'' ""U_PEGLDRC"",'' ""U_PEGLDRD"",'' ""U_PEGLCRC"",'' ""U_PEGLCRD"",""U_GLDType"" " +
+                @" from ""@PGDM"" m Inner Join ""@PGDM1"" d ON m.""DocEntry""=d.""DocEntry"" " +
+                @" Where m.""U_PMCode""='" + oDBDSHeader.GetValue("U_PMCode", 0) + @"' AND m.""Canceled""='N' AND d.""U_GLDType""='Leave' " +
+                @" AND NOT EXISTS(SELECT * FROM  ""@PGDM"" mm Inner Join ""@PGDM1"" dd ON m.""DocEntry"" = d.""DocEntry""
+                   Where mm.""U_PMCode"" = '" + oDBDSHeader.GetValue("U_PMCode", 0) + @"' AND mm.""Canceled"" = 'N' AND dd.""U_GLDType"" = 'Leave' AND dd.""U_PECode"" = 'LENCASH')";
+                rsetPayElementLeave.DoQuery(strQuery);
+                dtLeave.Rows.Clear();
+                if (rsetPayElementLeave.RecordCount > 0)
+                {
+                    for (int i = 0; i < rsetPayElementLeave.RecordCount; i++)
+                    {
+                        dtLeave.Rows.Add(1);
+                        dtLeave.SetValue("dtLVPC", i, rsetPayElementLeave.Fields.Item("U_PECode").Value);
+                        dtLeave.SetValue("dtLVPD", i, rsetPayElementLeave.Fields.Item("U_PEDesc").Value);
+                        dtLeave.SetValue("dtLVDC", i, rsetPayElementLeave.Fields.Item("U_PEGLDRC").Value);
+                        dtLeave.SetValue("dtLVDD", i, rsetPayElementLeave.Fields.Item("U_PEGLDRD").Value);
+                        dtLeave.SetValue("dtLVCC", i, rsetPayElementLeave.Fields.Item("U_PEGLCRC").Value);
+                        dtLeave.SetValue("dtLVCD", i, rsetPayElementLeave.Fields.Item("U_PEGLCRD").Value);
+                        dtLeave.SetValue("dtLVGLT", i, rsetPayElementLeave.Fields.Item("U_GLDType").Value);
+                        rsetPayElementLeave.MoveNext();
+                    }
+                }
+                else
+                {
+                    dtLeave.Rows.Add(1);
+                    dtLeave.SetValue("dtLVPC", 0, "LWOP");
+                    dtLeave.SetValue("dtLVPD", 0, "Leave Without Pay");
+                    dtLeave.SetValue("dtLVGLT", 0, "Leave");
+
+                    dtLeave.Rows.Add(1);
+                    dtLeave.SetValue("dtLVPC", 1, "LENCASH");
+                    dtLeave.SetValue("dtLVPD", 1, "Leave Encashment");
+                    dtLeave.SetValue("dtLVGLT", 1, "Leave");
+                }
+                mtLeave.LoadFromDataSource();
+                //--------------- End --------------------
+                //--------------- Load Loan Matrix data
+                rsetPayElementLoan = GlobalVariables.oCompany.GetBusinessObject(SAPbobsCOM.BoObjectTypes.BoRecordset);
+                strQuery = "";
+                strQuery = @"SELECT ""U_PECode"",""U_PEDesc"",""U_PEGLDRC"",""U_PEGLDRD"",""U_PEGLCRC"",""U_PEGLCRD"",""U_GLDType"" " +
+                @" from ""@PGDM"" m Inner Join ""@PGDM1"" d ON m.""DocEntry""=d.""DocEntry"" " +
+                @" Where m.""U_PMCode""='" + oDBDSHeader.GetValue("U_PMCode", 0) + @"' AND m.""Canceled""='N' AND d.""U_GLDType""='Loan' 
+                   UNION ALL 
+                  SELECT ""Code"",""Name"",'','','','','Loan' " +
+                 @" from ""@PLAD"" m  Where m.""Code"" is not null AND m.""Canceled""='N' AND ""Code"" NOT IN (SELECT ""U_PECode"" from ""@PGDM"" m Inner Join ""@PGDM1"" d ON m.""DocEntry""=d.""DocEntry"" " +
+                @" Where m.""U_PMCode""='" + oDBDSHeader.GetValue("U_PMCode", 0) + @"' AND m.""Canceled""='N' AND d.""U_GLDType""='Loan')";
+                rsetPayElementLoan.DoQuery(strQuery);
+                dtLoan.Rows.Clear();
+                for (int i = 0; i < rsetPayElementLoan.RecordCount; i++)
+                {
+                    dtLoan.Rows.Add(1);
+                    dtLoan.SetValue("dtLNPC", i, rsetPayElementLoan.Fields.Item("U_PECode").Value);
+                    dtLoan.SetValue("dtLNPD", i, rsetPayElementLoan.Fields.Item("U_PEDesc").Value);
+                    dtLoan.SetValue("dtLNDC", i, rsetPayElementLoan.Fields.Item("U_PEGLDRC").Value);
+                    dtLoan.SetValue("dtLNDD", i, rsetPayElementLoan.Fields.Item("U_PEGLDRD").Value);
+                    dtLoan.SetValue("dtLNCC", i, rsetPayElementLoan.Fields.Item("U_PEGLCRC").Value);
+                    dtLoan.SetValue("dtLNCD", i, rsetPayElementLoan.Fields.Item("U_PEGLCRD").Value);
+                    dtLoan.SetValue("dtLNGLT", i, rsetPayElementLoan.Fields.Item("U_GLDType").Value);
+                    rsetPayElementLoan.MoveNext();
+                }
+                mtLoan.LoadFromDataSource();
+                //--------------- End --------------------
+                //--------------- Load Advance Matrix -----
+                rsetPayElementAdv = GlobalVariables.oCompany.GetBusinessObject(SAPbobsCOM.BoObjectTypes.BoRecordset);
+                strQuery = "";
+                strQuery = @"SELECT ""U_PECode"",""U_PEDesc"",""U_PEGLDRC"",""U_PEGLDRD"",""U_PEGLCRC"",""U_PEGLCRD"",""U_GLDType"" " +
+                @" from ""@PGDM"" m Inner Join ""@PGDM1"" d ON m.""DocEntry""=d.""DocEntry"" " +
+                @" Where m.""U_PMCode""='" + oDBDSHeader.GetValue("U_PMCode", 0) + @"' AND m.""Canceled""='N' AND d.""U_GLDType""='Advance' ";
+                rsetPayElementAdv.DoQuery(strQuery);
+                dtAdv.Rows.Clear();
+                if (rsetPayElementAdv.RecordCount > 0)
+                {
+                    for (int i = 0; i < rsetPayElementAdv.RecordCount; i++)
+                    {
+                        dtAdv.Rows.Add(1);
+                        dtAdv.SetValue("dtADVPC", i, rsetPayElementAdv.Fields.Item("U_PECode").Value);
+                        dtAdv.SetValue("dtADVPD", i, rsetPayElementAdv.Fields.Item("U_PEDesc").Value);
+                        dtAdv.SetValue("dtADVDC", i, rsetPayElementAdv.Fields.Item("U_PEGLDRC").Value);
+                        dtAdv.SetValue("dtADVDD", i, rsetPayElementAdv.Fields.Item("U_PEGLDRD").Value);
+                        dtAdv.SetValue("dtADVCC", i, rsetPayElementAdv.Fields.Item("U_PEGLCRC").Value);
+                        dtAdv.SetValue("dtADVCD", i, rsetPayElementAdv.Fields.Item("U_PEGLCRD").Value);
+                        dtAdv.SetValue("dtADVGLT", i, rsetPayElementAdv.Fields.Item("U_GLDType").Value);
+                        rsetPayElementAdv.MoveNext();
+                    }
+                }
+                else
+                {
+                    dtAdv.Rows.Add(1);
+                    dtAdv.SetValue("dtADVPC", 0, "ADV");
+                    dtAdv.SetValue("dtADVPD", 0, "Advance Against Salary");
+                    dtAdv.SetValue("dtADVGLT", 0, "Advance");
+                }
+                mtAdv.LoadFromDataSource();
+                //---------------End-------------------- -
+                //--------------- Load OVT Matrix -----
+                rsetPayElementOvt = GlobalVariables.oCompany.GetBusinessObject(SAPbobsCOM.BoObjectTypes.BoRecordset);
+                strQuery = "";
+                strQuery = @"SELECT ""U_PECode"",""U_PEDesc"",""U_PEGLDRC"",""U_PEGLDRD"",""U_PEGLCRC"",""U_PEGLCRD"",""U_GLDType"" " +
+                @" from ""@PGDM"" m Inner Join ""@PGDM1"" d ON m.""DocEntry""=d.""DocEntry"" " +
+                @" Where m.""U_PMCode""='" + oDBDSHeader.GetValue("U_PMCode", 0) + @"' AND m.""Canceled""='N' AND d.""U_GLDType""='OverTime'
+                UNION ALL
+                SELECT ""Code"" AS ""U_PECode"",""Name"" AS  ""U_PEDesc"",'' ""U_PEGLDRC"",'' ""U_PEGLDRD"",'' ""U_PEGLCRC"",
+                '' ""U_PEGLCRD"",'OverTime' ""U_GLDType"" FROM ""@OEMD""
+                WHERE ""U_ElGroup"" = 'A' AND ""U_PaidCat"" = 'O' AND ""Code"" NOT IN (
+                SELECT d.""U_PECode""
+                from ""@PGDM"" m Inner Join ""@PGDM1"" d ON m.""DocEntry"" = d.""DocEntry""
+                Where m.""U_PMCode"" = '" + oDBDSHeader.GetValue("U_PMCode", 0) + @"' AND m.""Canceled"" = 'N' AND d.""U_GLDType"" = 'OverTime') ";
+                rsetPayElementOvt.DoQuery(strQuery);
+                dtOvt.Rows.Clear();
+                if (rsetPayElementOvt.RecordCount > 0)
+                {
+                    for (int i = 0; i < rsetPayElementOvt.RecordCount; i++)
+                    {
+                        dtOvt.Rows.Add(1);
+                        dtOvt.SetValue("dtOVTPC", i, rsetPayElementOvt.Fields.Item("U_PECode").Value);
+                        dtOvt.SetValue("dtOVTPD", i, rsetPayElementOvt.Fields.Item("U_PEDesc").Value);
+                        dtOvt.SetValue("dtOVTDC", i, rsetPayElementOvt.Fields.Item("U_PEGLDRC").Value);
+                        dtOvt.SetValue("dtOVTDD", i, rsetPayElementOvt.Fields.Item("U_PEGLDRD").Value);
+                        dtOvt.SetValue("dtOVTCC", i, rsetPayElementOvt.Fields.Item("U_PEGLCRC").Value);
+                        dtOvt.SetValue("dtOVTCD", i, rsetPayElementOvt.Fields.Item("U_PEGLCRD").Value);
+                        dtOvt.SetValue("dtOVTGLT", i, rsetPayElementOvt.Fields.Item("U_GLDType").Value);
+                        rsetPayElementOvt.MoveNext();
+                    }
+                }
+                else
+                {
+                    dtOvt.Rows.Add(1);
+                    dtOvt.SetValue("dtOVTPC", 0, "OT");
+                    dtOvt.SetValue("dtOVTPD", 0, "OverTime Salary");
+                    dtOvt.SetValue("dtOVTGLT", 0, "OverTime");
+                }
+
+                mtOVT.LoadFromDataSource();
+                frmGLDetermination.Freeze(false);
             }
             catch (Exception ex)
             {
+                frmGLDetermination.Freeze(false);
                 EventHandler.oApplication.StatusBar.SetText("Addition Load Matric Item Event Failed:" + ex.Message, SAPbouiCOM.BoMessageTime.bmt_Short, SAPbouiCOM.BoStatusBarMessageType.smt_Warning);
             }
         }
@@ -1557,7 +1486,7 @@ namespace Payroll
                 //string vPayLoc = "";
                 if (vGLTCode != "")
                 {
-                   // vPayLoc = frmGLDetermination.Items.Item("t_GLDCode").Specific.value == "" ? "0" : frmGLDetermination.Items.Item("t_GLDCode").Specific.value;
+                    // vPayLoc = frmGLDetermination.Items.Item("t_GLDCode").Specific.value == "" ? "0" : frmGLDetermination.Items.Item("t_GLDCode").Specific.value;
                     strQuery = @"SELECT ""DocNum"",""DocEntry"", ""U_PMCode"",""U_PMDesc"",""U_BSDAC"",""U_BSDAD"",""U_BSCAC"",""U_BSCAD"", " +
                                @" ""U_ARRDAC"",""U_ARRDAD"",""U_ARRCAC"",""U_ARRCAD"",""U_GRDAC"",""U_GRDAD"",""U_GRCAC"",""U_GRCAD"", " +
                                @" ""U_EOSDAC"",""U_EOSDAD"",""U_EOSCAC"",""U_EOSCAD"",""U_INTDAC"",""U_INTDAD"",""U_INTCAC"",""U_INTCAD"" " +
@@ -1571,7 +1500,7 @@ namespace Payroll
                     //@" from ""@PGDM"" m Inner Join ""@PGDM1"" d ON m.""DocEntry""=d.""DocEntry"" " +
                     //@" Where m.""U_PMCode""='" + vPayLoc + @"' AND m.""Canceled""='N' AND d.""U_GLDType""='Addition' ";
                 }
-                
+
                 rsetPayElementHeader.DoQuery(strQuery);
 
                 //int aa = oDBDSDetail.Size;
@@ -1653,7 +1582,122 @@ namespace Payroll
                 }
                 mtDed.LoadFromDataSource();
 
-               
+                ////--------------- End ---------------------
+
+                ////--------------- Load Contribution Matrix Data --------
+                rsetPayElementCont = GlobalVariables.oCompany.GetBusinessObject(SAPbobsCOM.BoObjectTypes.BoRecordset);
+                strQuery = "";
+                strQuery = @"SELECT ""U_PECode"",""U_PEDesc"",""U_PEGLDRC"",""U_PEGLDRD"",""U_PEGLCRC"",""U_PEGLCRD"",""U_GLDType"" " +
+                @" from ""@PGDM"" m Inner Join ""@PGDM1"" d ON m.""DocEntry""=d.""DocEntry"" " +
+                @" Where m.""U_PMCode""='" + vGLTCode + @"' AND m.""Canceled""='N' AND d.""U_GLDType""='Cont' ";
+                rsetPayElementCont.DoQuery(strQuery);
+                dtCont.Rows.Clear();
+                for (int i = 0; i < rsetPayElementCont.RecordCount; i++)
+                {
+                    dtCont.Rows.Add(1);
+                    dtCont.SetValue("dtContPC", i, rsetPayElementCont.Fields.Item("U_PECode").Value);
+                    dtCont.SetValue("dtContPD", i, rsetPayElementCont.Fields.Item("U_PEDesc").Value);
+                    dtCont.SetValue("dtContDC", i, rsetPayElementCont.Fields.Item("U_PEGLDRC").Value);
+                    dtCont.SetValue("dtContDD", i, rsetPayElementCont.Fields.Item("U_PEGLDRD").Value);
+                    dtCont.SetValue("dtContCC", i, rsetPayElementCont.Fields.Item("U_PEGLCRC").Value);
+                    dtCont.SetValue("dtContCD", i, rsetPayElementCont.Fields.Item("U_PEGLCRD").Value);
+                    dtCont.SetValue("dtContGLT", i, rsetPayElementCont.Fields.Item("U_GLDType").Value);
+                    rsetPayElementCont.MoveNext();
+                }
+                mtCont.LoadFromDataSource();
+                //--------------- End --------------------------
+                //--------------- Load Leave Matrix data
+                rsetPayElementLeave = GlobalVariables.oCompany.GetBusinessObject(SAPbobsCOM.BoObjectTypes.BoRecordset);
+                strQuery = "";
+                strQuery = @"SELECT ""U_PECode"",""U_PEDesc"",""U_PEGLDRC"",""U_PEGLDRD"",""U_PEGLCRC"",""U_PEGLCRD"",""U_GLDType"" " +
+                @" from ""@PGDM"" m Inner Join ""@PGDM1"" d ON m.""DocEntry""=d.""DocEntry"" " +
+                @" Where m.""U_PMCode""='" + vGLTCode + @"' AND m.""Canceled""='N' AND d.""U_GLDType""='Leave' ";
+                rsetPayElementLeave.DoQuery(strQuery);
+                dtLeave.Rows.Clear();
+                for (int i = 0; i < rsetPayElementLeave.RecordCount; i++)
+                {
+                    dtLeave.Rows.Add(1);
+                    dtLeave.SetValue("dtLVPC", i, rsetPayElementLeave.Fields.Item("U_PECode").Value);
+                    dtLeave.SetValue("dtLVPD", i, rsetPayElementLeave.Fields.Item("U_PEDesc").Value);
+                    dtLeave.SetValue("dtLVDC", i, rsetPayElementLeave.Fields.Item("U_PEGLDRC").Value);
+                    dtLeave.SetValue("dtLVDD", i, rsetPayElementLeave.Fields.Item("U_PEGLDRD").Value);
+                    dtLeave.SetValue("dtLVCC", i, rsetPayElementLeave.Fields.Item("U_PEGLCRC").Value);
+                    dtLeave.SetValue("dtLVCD", i, rsetPayElementLeave.Fields.Item("U_PEGLCRD").Value);
+                    dtLeave.SetValue("dtLVGLT", i, rsetPayElementLeave.Fields.Item("U_GLDType").Value);
+                    rsetPayElementLeave.MoveNext();
+                }
+
+                mtLeave.LoadFromDataSource();
+                //--------------- End --------------------
+                //--------------- Load Loan Matrix data
+                rsetPayElementLoan = GlobalVariables.oCompany.GetBusinessObject(SAPbobsCOM.BoObjectTypes.BoRecordset);
+                strQuery = "";
+                strQuery = @"SELECT ""U_PECode"",""U_PEDesc"",""U_PEGLDRC"",""U_PEGLDRD"",""U_PEGLCRC"",""U_PEGLCRD"",""U_GLDType"" " +
+                @" from ""@PGDM"" m Inner Join ""@PGDM1"" d ON m.""DocEntry""=d.""DocEntry"" " +
+                @" Where m.""U_PMCode""='" + vGLTCode + @"' AND m.""Canceled""='N' AND d.""U_GLDType""='Loan' ";
+                rsetPayElementLoan.DoQuery(strQuery);
+                dtLoan.Rows.Clear();
+                for (int i = 0; i < rsetPayElementLoan.RecordCount; i++)
+                {
+                    dtLoan.Rows.Add(1);
+                    dtLoan.SetValue("dtLNPC", i, rsetPayElementLoan.Fields.Item("U_PECode").Value);
+                    dtLoan.SetValue("dtLNPD", i, rsetPayElementLoan.Fields.Item("U_PEDesc").Value);
+                    dtLoan.SetValue("dtLNDC", i, rsetPayElementLoan.Fields.Item("U_PEGLDRC").Value);
+                    dtLoan.SetValue("dtLNDD", i, rsetPayElementLoan.Fields.Item("U_PEGLDRD").Value);
+                    dtLoan.SetValue("dtLNCC", i, rsetPayElementLoan.Fields.Item("U_PEGLCRC").Value);
+                    dtLoan.SetValue("dtLNCD", i, rsetPayElementLoan.Fields.Item("U_PEGLCRD").Value);
+                    dtLoan.SetValue("dtLNGLT", i, rsetPayElementLoan.Fields.Item("U_GLDType").Value);
+                    rsetPayElementLoan.MoveNext();
+                }
+                mtLoan.LoadFromDataSource();
+                //--------------- End --------------------
+                //--------------- Load Advance Matrix -----
+                rsetPayElementAdv = GlobalVariables.oCompany.GetBusinessObject(SAPbobsCOM.BoObjectTypes.BoRecordset);
+                strQuery = "";
+                strQuery = @"SELECT ""U_PECode"",""U_PEDesc"",""U_PEGLDRC"",""U_PEGLDRD"",""U_PEGLCRC"",""U_PEGLCRD"",""U_GLDType"" " +
+                @" from ""@PGDM"" m Inner Join ""@PGDM1"" d ON m.""DocEntry""=d.""DocEntry"" " +
+                @" Where m.""U_PMCode""='" + vGLTCode + @"' AND m.""Canceled""='N' AND d.""U_GLDType""='Advance' ";
+                rsetPayElementAdv.DoQuery(strQuery);
+
+                dtAdv.Rows.Clear();
+                for (int i = 0; i < rsetPayElementAdv.RecordCount; i++)
+                {
+                    dtAdv.Rows.Add(1);
+                    dtAdv.SetValue("dtADVPC", i, rsetPayElementAdv.Fields.Item("U_PECode").Value);
+                    dtAdv.SetValue("dtADVPD", i, rsetPayElementAdv.Fields.Item("U_PEDesc").Value);
+                    dtAdv.SetValue("dtADVDC", i, rsetPayElementAdv.Fields.Item("U_PEGLDRC").Value);
+                    dtAdv.SetValue("dtADVDD", i, rsetPayElementAdv.Fields.Item("U_PEGLDRD").Value);
+                    dtAdv.SetValue("dtADVCC", i, rsetPayElementAdv.Fields.Item("U_PEGLCRC").Value);
+                    dtAdv.SetValue("dtADVCD", i, rsetPayElementAdv.Fields.Item("U_PEGLCRD").Value);
+                    dtAdv.SetValue("dtADVGLT", i, rsetPayElementAdv.Fields.Item("U_GLDType").Value);
+                    rsetPayElementAdv.MoveNext();
+                }
+
+                mtAdv.LoadFromDataSource();
+                //---------------End-------------------- -
+                //--------------- Load OVT Matrix -----
+                rsetPayElementOvt = GlobalVariables.oCompany.GetBusinessObject(SAPbobsCOM.BoObjectTypes.BoRecordset);
+                strQuery = "";
+                strQuery = @"SELECT ""U_PECode"",""U_PEDesc"",""U_PEGLDRC"",""U_PEGLDRD"",""U_PEGLCRC"",""U_PEGLCRD"",""U_GLDType"" " +
+                @" from ""@PGDM"" m Inner Join ""@PGDM1"" d ON m.""DocEntry""=d.""DocEntry"" " +
+                @" Where m.""U_PMCode""='" + vGLTCode + @"' AND m.""Canceled""='N' AND d.""U_GLDType""='OverTime' ";
+                rsetPayElementOvt.DoQuery(strQuery);
+
+                dtOvt.Rows.Clear();
+                for (int i = 0; i < rsetPayElementOvt.RecordCount; i++)
+                {
+                    dtOvt.Rows.Add(1);
+                    dtOvt.SetValue("dtOVTPC", i, rsetPayElementOvt.Fields.Item("U_PECode").Value);
+                    dtOvt.SetValue("dtOVTPD", i, rsetPayElementOvt.Fields.Item("U_PEDesc").Value);
+                    dtOvt.SetValue("dtOVTDC", i, rsetPayElementOvt.Fields.Item("U_PEGLDRC").Value);
+                    dtOvt.SetValue("dtOVTDD", i, rsetPayElementOvt.Fields.Item("U_PEGLDRD").Value);
+                    dtOvt.SetValue("dtOVTCC", i, rsetPayElementOvt.Fields.Item("U_PEGLCRC").Value);
+                    dtOvt.SetValue("dtOVTCD", i, rsetPayElementOvt.Fields.Item("U_PEGLCRD").Value);
+                    dtOvt.SetValue("dtOVTGLT", i, rsetPayElementOvt.Fields.Item("U_GLDType").Value);
+                    rsetPayElementOvt.MoveNext();
+                }
+
+                mtOVT.LoadFromDataSource();
             }
             catch (Exception ex)
             {
@@ -1670,17 +1714,23 @@ namespace Payroll
                 string vPayLoc = frmGLDetermination.Items.Item("t_GLDCode").Specific.value == "" ? "0" : frmGLDetermination.Items.Item("t_GLDCode").Specific.value;
                 strQuery = @"SELECT ""U_Payelm"",""U_Desc"" " +
                 @" from ""@PPRM"" m Inner Join ""@PPRM1"" d ON m.""Code""=d.""Code"" Left Join ""@OEMD"" p ON d.""U_Payelm""=p.""Code"" " +
-                @" Where m.""Code""='" + vPayLoc + @"' AND ""U_Payelm"" is not null AND m.""Canceled""='N' AND p.""U_ElGroup""='A' ";
+                @" Where m.""Code""='" + vPayLoc + @"' AND ""U_Payelm"" is not null AND m.""Canceled""='N' AND (p.""U_ElGroup""='A' or p.""U_ElGroup""='R' ) ";
                 rsetPayElementAdd.DoQuery(strQuery);
                 dtAdd.Rows.Clear();
-
+                //int aa = oDBDSDetail.Size;
+                //for (int a = 0; a < aa; a++)
+                //{
+                //    oDBDSDetail.RemoveRecord(0);
+                //}
                 for (int i = 0; i < rsetPayElementAdd.RecordCount; i++)
                 {
                     dtAdd.Rows.Add(1);
                     dtAdd.SetValue("dtAddPC", i, rsetPayElementAdd.Fields.Item("U_Payelm").Value);
                     dtAdd.SetValue("dtAddPD", i, rsetPayElementAdd.Fields.Item("U_Desc").Value);
                     dtAdd.SetValue("dtAddGLT", i, "Addition");
-
+                    //oDBDSDetail.InsertRecord(i);
+                    //oDBDSDetail.SetValue("U_PECode", i, rsetPayElementAdd.Fields.Item("U_Payelm").Value);
+                    //oDBDSDetail.SetValue("U_PEDesc", i, rsetPayElementAdd.Fields.Item("U_Desc").Value);
 
                     rsetPayElementAdd.MoveNext();
                 }
@@ -1697,27 +1747,93 @@ namespace Payroll
                 {
                     dtDed.Rows.Add(1);
                     dtDed.SetValue("dtDedPC", i, rsetPayElementDed.Fields.Item("U_Payelm").Value);
-                    dtDed.SetValue("dtDedPD",i, rsetPayElementDed.Fields.Item("U_Desc").Value);
+                    dtDed.SetValue("dtDedPD", i, rsetPayElementDed.Fields.Item("U_Desc").Value);
                     dtDed.SetValue("dtDedGLT", i, "Deduction");
                     rsetPayElementDed.MoveNext();
                 }
                 mtDed.LoadFromDataSource();
-                //--------------- End ---------------------       
+                //--------------- End ---------------------
+                //--------------- Load Contribution Matrix Data --------
+                rsetPayElementCont = GlobalVariables.oCompany.GetBusinessObject(SAPbobsCOM.BoObjectTypes.BoRecordset);
+                strQuery = "";
+                strQuery = @"SELECT ""U_Payelm"",""U_Desc"" " +
+                @" from ""@PPRM"" m Inner Join ""@PPRM1"" d ON m.""Code""=d.""Code"" Left Join ""@OEMD"" p ON d.""U_Payelm""=p.""Code"" " +
+                @" Where m.""Code""='" + vPayLoc + @"' AND ""U_Payelm"" is not null AND m.""Canceled""='N' AND p.""U_ElGroup""='C' ";
+                rsetPayElementCont.DoQuery(strQuery);
+                dtCont.Rows.Clear();
+                for (int i = 0; i < rsetPayElementCont.RecordCount; i++)
+                {
+                    dtCont.Rows.Add(1);
+                    dtCont.SetValue("dtContPC", i, rsetPayElementCont.Fields.Item("U_Payelm").Value);
+                    dtCont.SetValue("dtContPD", i, rsetPayElementCont.Fields.Item("U_Desc").Value);
+                    dtCont.SetValue("dtContGLT", i, "Cont");
+                    rsetPayElementCont.MoveNext();
+                }
+                mtCont.LoadFromDataSource();
+                //--------------- End --------------------------
+                //--------------- Load Leave Matrix data
+                dtLeave.Rows.Clear();
+                dtLeave.Rows.Add(1);
+                dtLeave.SetValue("dtLVPC", 0, "LWOP");
+                dtLeave.SetValue("dtLVPD", 0, "Leave Without Pay");
+                dtLeave.SetValue("dtLVGLT", 0, "Leave");
+                dtLeave.Rows.Add(1);
+                dtLeave.SetValue("dtLVPC", 1, "LENCASH");
+                dtLeave.SetValue("dtLVPD", 1, "Leave Encashment");
+                dtLeave.SetValue("dtLVGLT", 1, "Leave");
+                mtLeave.LoadFromDataSource();
+                //--------------- End --------------------
+                //--------------- Load Loan Matrix data
+                rsetPayElementLoan = GlobalVariables.oCompany.GetBusinessObject(SAPbobsCOM.BoObjectTypes.BoRecordset);
+                strQuery = "";
+                //string vPayLoc = frmGLDetermination.Items.Item("t_GLDCode").Specific.value == "" ? "0" : frmGLDetermination.Items.Item("t_GLDCode").Specific.value;
+                strQuery = @"SELECT ""Code"",""Name"" " +
+                @" from ""@PLAD"" m  Where m.""Code"" is not null AND m.""Canceled""='N' ";
+                rsetPayElementLoan.DoQuery(strQuery);
+                dtLoan.Rows.Clear();
+                for (int i = 0; i < rsetPayElementLoan.RecordCount; i++)
+                {
+                    dtLoan.Rows.Add(1);
+                    dtLoan.SetValue("dtLNPC", i, rsetPayElementLoan.Fields.Item("Code").Value);
+                    dtLoan.SetValue("dtLNPD", i, rsetPayElementLoan.Fields.Item("Name").Value);
+                    dtLoan.SetValue("dtLNGLT", i, "Loan");
+                    rsetPayElementLoan.MoveNext();
+                }
+                mtLoan.LoadFromDataSource();
+                //--------------- End --------------------
+                //--------------- Load Advance Matrix -----
+
+                dtAdv.Rows.Clear();
+                dtAdv.Rows.Add(1);
+                dtAdv.SetValue("dtADVPC", 0, "ADV");
+                dtAdv.SetValue("dtADVPD", 0, "Advance Against Salary");
+                dtAdv.SetValue("dtADVGLT", 0, "Advance");
+                mtAdv.LoadFromDataSource();
+                //--------------- End ---------------------
+                //--------------- Load Advance Matrix -----
+
+                dtOvt.Rows.Clear();
+                dtOvt.Rows.Add(1);
+                dtOvt.SetValue("dtOVTPC", 0, "OT");
+                dtOvt.SetValue("dtOVTPD", 0, "OverTime Salary");
+                dtOvt.SetValue("dtOVTGLT", 0, "OverTime");
+                mtOVT.LoadFromDataSource();
+                //--------------- End ---------------------
             }
             catch (Exception ex)
             {
-               EventHandler.oApplication.StatusBar.SetText("Addition Load Matric Item Event Failed:" + ex.Message, SAPbouiCOM.BoMessageTime.bmt_Short, SAPbouiCOM.BoStatusBarMessageType.smt_Warning);
+                EventHandler.oApplication.StatusBar.SetText("Addition Load Matric Item Event Failed:" + ex.Message, SAPbouiCOM.BoMessageTime.bmt_Short, SAPbouiCOM.BoStatusBarMessageType.smt_Warning);
             }
         }
-        
-        
+
+
         //public void FormDataEvent(ref SAPbouiCOM.BusinessObjectInfo BusinessObjectInfo, ref bool BubbleEvent)
         //{
         //    try
         //    {
         //        switch (BusinessObjectInfo.EventType)
         //        {
-                    
+
         //            case SAPbouiCOM.BoEventTypes.et_FORM_DATA_ADD:
         //            case SAPbouiCOM.BoEventTypes.et_FORM_DATA_UPDATE:
         //                {
@@ -1740,7 +1856,7 @@ namespace Payroll
         //                        GlobalVariables.oApplication.MessageBox("Error : " + ex.Message + " : ", 1, "OK", "CANCEL", "UPDATE");
         //                        BubbleEvent = false;
         //                    }
-                            
+
         //                    break;
         //                }
 
@@ -1764,7 +1880,7 @@ namespace Payroll
         //                    {
         //                        GlobalVariables.oApplication.StatusBar.SetText("Form Data Load Event Failed:" + ex.Message, SAPbouiCOM.BoMessageTime.bmt_Short, SAPbouiCOM.BoStatusBarMessageType.smt_Warning);
         //                    }
-                            
+
         //                    break;
         //                }
         //        }
@@ -1773,7 +1889,7 @@ namespace Payroll
         //    {
         //        GlobalVariables.oApplication.StatusBar.SetText("Form Data Event Failed:" + ex.Message, SAPbouiCOM.BoMessageTime.bmt_Short, SAPbouiCOM.BoStatusBarMessageType.smt_Warning);
         //    }
-            
+
         //}
 
         public void MenuEvent(ref SAPbouiCOM.MenuEvent pVal, ref bool BubbleEvent)
@@ -1797,6 +1913,18 @@ namespace Payroll
                             //PopulateMatrixAll();
                             break;
                         }
+                    case "1283":
+                        {
+                            if (pVal.BeforeAction == true)
+                            {
+                                if (MessageBox.Show("Sure you Want to Remove?", "GL Determination", MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.No)
+                                {
+                                    BubbleEvent = false;
+                                }
+                            }
+                            break;
+                        }
+
                     case "1291":
                         {
                             if (pVal.BeforeAction == false)
@@ -1858,7 +1986,7 @@ namespace Payroll
                                     }
                                 }
                                 //}
-                                
+
                             }
                             break;
                         }
@@ -1870,7 +1998,7 @@ namespace Payroll
                                 PopulateMatrixAll();
                             }
                             break;
-                        }                    
+                        }
                 }
 
             }
@@ -1878,7 +2006,7 @@ namespace Payroll
             {
                 EventHandler.oApplication.StatusBar.SetText("Menu Event Failed:" + ex.Message, SAPbouiCOM.BoMessageTime.bmt_Short, SAPbouiCOM.BoStatusBarMessageType.smt_Warning);
             }
-           
+
         }
 
         public void RightClickEvent(ref SAPbouiCOM.ContextMenuInfo EventInfo, ref bool BubbleEvent)
@@ -1902,7 +2030,7 @@ namespace Payroll
             {
                 EventHandler.oApplication.StatusBar.SetText("Right Click Event Failed:" + ex.Message, SAPbouiCOM.BoMessageTime.bmt_Short, SAPbouiCOM.BoStatusBarMessageType.smt_Warning);
             }
-            
+
         }
     }
 }

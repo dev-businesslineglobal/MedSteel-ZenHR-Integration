@@ -1218,8 +1218,7 @@ namespace Payroll
 
                 // Set cookies
                 var cookies = new CookieContainer();
-                cookies.Add(new Cookie("B1SESSION", sessionId) { Domain = "192.168.40.180" });
-                cookies.Add(new Cookie("ROUTEID", ".node1") { Domain = "192.168.40.180" });
+                cookies.Add(new Cookie("B1SESSION", sessionId));
                 httpWebRequest.CookieContainer = cookies;
 
                 // Serialize the log object to JSON and write it to the request stream

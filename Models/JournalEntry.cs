@@ -14,7 +14,7 @@ namespace Payroll.Models
 
         public DateTime ReferenceDate { get; set; }
         public string Memo { get; set; }
-        public string JdtNum { get; set; }
+        public int? JdtNum { get; set; } = null;
         public string Reference { get; set; }
         public string Reference2 { get; set; }
         public DateTime TaxDate { get; set; }
@@ -31,16 +31,20 @@ namespace Payroll.Models
     public class Journalentryline
     {
 
+        public int BPLID { get; set; }
+        public string FCCurrency { get; set; }
         public string AccountCode { get; set; }
+        public double FCDebit { get; set; }
         public double Debit { get; set; }
         public double Credit { get; set; }
-        public DateTime DueDate { get; set; }
-        public DateTime TaxDate { get; set; }
-
-        public string CostingCode { get; set; }
-        public string CostingCode3 { get; set; }
+        public double FCCredit { get; set; }
         public string U_JobTitle { get; set; }
         public string U_EmpType { get; set; }
+        public string CostingCode { get; set; }
+        public string CostingCode2 { get; set; }
+        public string CostingCode3 { get; set; }
+        public string CostingCode4 { get; set; }
+        public string LineMemo { get; set; }
     }
 
 

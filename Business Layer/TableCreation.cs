@@ -19,7 +19,6 @@ namespace Payroll
                 this.ElementMaster();
                 this.PayrollMaster();      
                 this.PayrolProcess();
-                this.PayrollGLUDT();
                 this.PostiotnsUDT();
                 this.ElementTransactions();
                 this.SystemForms();
@@ -55,14 +54,25 @@ namespace Payroll
                 {
                     try
                     {
-                        string viewDefination = @"CREATE VIEW """ + vSchema + @""".VW_PAYROLLPROCESS  AS SELECT
-                                                  m.""U_PayrolID"",m.""U_Year"",m.""U_Month"",d.""U_ElGroup"",d.""U_EmpCode"",
-                                                  o.""CostCenter"",o.""U_Project"",o.""bankBranch"",CASE WHEN d.""U_Category"" LIKE 'Loan%' 
-                                                  THEN IFNULL((SELECT MAX(lt.""U_LoanType"") FROM """ + vSchema + @""".""@PLNR"" lt WHERE TO_VARCHAR(lt.""DocNum"") = d.""U_DocNum""),'') 
-                                                  ELSE d.""U_Category"" END AS ""U_Category"",d.""U_Amount"",m.""Remark"" 
-                                                  FROM """ + vSchema + @""".""@PPRO"" m 
-                                                  INNER JOIN """ + vSchema + @""".""@PPRO1"" d ON m.""DocEntry"" = d.""DocEntry"" INNER JOIN """ + vSchema + @""".OHEM o 
-                                                  ON o.""Code"" = d.""U_EmpCode""";
+                        string viewDefination =
+                 @"CREATE VIEW """ + vSchema + @""".VW_PAYROLLPROCESS AS 
+  SELECT
+      m.""U_PayrolID"",
+      m.""U_Year"",
+      m.""U_Month"",
+      d.""U_ElGroup"",
+      d.""U_EmpCode"",
+      o.""CostCenter"",
+      o.""bankBranch"",
+      d.""U_Category"" AS ""U_Category"",
+      d.""U_Amount"",
+      m.""Remark""
+  FROM """ + vSchema + @""".""@PPRO"" m
+  INNER JOIN """ + vSchema + @""".""@PPRO1"" d 
+      ON m.""DocEntry"" = d.""DocEntry""
+  INNER JOIN """ + vSchema + @""".OHEM o 
+      ON o.""Code"" = d.""U_EmpCode""";
+
                         CreateView(viewDefination);
                         EventHandler.oApplication.StatusBar.SetText("VW_PAYROLLPROCESS Successfully Created");
                     }
@@ -166,6 +176,11 @@ namespace Payroll
                 GlobalVariables.oGFun.CreateUserFields("@PGDM", "INTCAD", "Inc Tax Cr Act Desc", SAPbobsCOM.BoFieldTypes.db_Alpha, 100);
                 GlobalVariables.oGFun.CreateUserFields("@PGDM", "CASHAC", "Cash Act Code", SAPbobsCOM.BoFieldTypes.db_Alpha, 50);
                 GlobalVariables.oGFun.CreateUserFields("@PGDM", "CASHAD", "Cash Act Desc", SAPbobsCOM.BoFieldTypes.db_Alpha, 100);
+
+                GlobalVariables.oGFun.CreateUserFields("@PGDM", "MCDAC", "Medical Ceiling Dr Act Code", SAPbobsCOM.BoFieldTypes.db_Alpha, 50);
+                GlobalVariables.oGFun.CreateUserFields("@PGDM", "MCDAD", "Medical Ceiling Dr Act Desc", SAPbobsCOM.BoFieldTypes.db_Alpha, 100);
+                GlobalVariables.oGFun.CreateUserFields("@PGDM", "MCCAC", "Medical Ceiling Cr Act Code", SAPbobsCOM.BoFieldTypes.db_Alpha, 50);
+                GlobalVariables.oGFun.CreateUserFields("@PGDM", "MCCAD", "Medical Ceiling Cr Act Desc", SAPbobsCOM.BoFieldTypes.db_Alpha, 100);
             }
             catch (Exception ex)
             {
@@ -248,7 +263,7 @@ namespace Payroll
             try
             {
                 GlobalVariables.oGFun.CreateTable("PPRM1", "Payroll Master Detail", SAPbobsCOM.BoUTBTableType.bott_MasterDataLines);
-                GlobalVariables.oGFun.CreateUserFields("@PPRM1", "Payelm", "Pay Element", SAPbobsCOM.BoFieldTypes.db_Alpha, 20);
+                GlobalVariables.oGFun.CreateUserFields("@PPRM1", "Payelm", "Pay Element", SAPbobsCOM.BoFieldTypes.db_Alpha, 50);
                 GlobalVariables.oGFun.CreateUserFields("@PPRM1", "Desc", "Pay Element Description", SAPbobsCOM.BoFieldTypes.db_Alpha, 100);
                 GlobalVariables.oGFun.CreateUserFields("@PPRM1", "ElType", "Element Type", SAPbobsCOM.BoFieldTypes.db_Alpha, 20);
                 GlobalVariables.oGFun.CreateUserFields("@PPRM1", "PayValue", "Pay Value", SAPbobsCOM.BoFieldTypes.db_Numeric);
@@ -621,6 +636,7 @@ namespace Payroll
             GlobalVariables.oGFun.CreateUserFields("@BLC_OCONF", "Username", "Username", SAPbobsCOM.BoFieldTypes.db_Alpha, 250);
             GlobalVariables.oGFun.CreateUserFields("@BLC_OCONF", "Password", "Password", SAPbobsCOM.BoFieldTypes.db_Alpha, 250);
             GlobalVariables.oGFun.CreateUserFields("@BLC_OCONF", "Branch", "Branch", SAPbobsCOM.BoFieldTypes.db_Alpha, 50);
+            GlobalVariables.oGFun.CreateUserFields("@BLC_OCONF", "DimCode", "Dimension Code", SAPbobsCOM.BoFieldTypes.db_Alpha, 11);
 
 
         }

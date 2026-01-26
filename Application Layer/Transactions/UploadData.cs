@@ -14,6 +14,11 @@ using System.Reflection;
 using Payroll.Application_Layer.Transactions;
 using System.CodeDom;
 using Microsoft.Office.Interop.Excel;
+using Microsoft.VisualBasic.Logging;
+using InterBranch.Services;
+using B1SLayer;
+using System.Text.Json.Serialization;
+using System.Text.Json;
 
 
 namespace Payroll
@@ -26,19 +31,22 @@ namespace Payroll
         private System.Data.DataTable sdtOffDays, dtDistribution, dtDistributionProcess, dtElemetns, dtElementsDefination, dtEmployees, dtELTransaction, dtAdvance, dtLoan, dtWOPLeave, dtLeaveEncash, dtNegEmployees, dtDeductionAdjustment;
         private SAPbouiCOM.DataTable dtNotProc, dtProc;
 
+        SAPbouiCOM.CheckBox chkSync;
         SAPbouiCOM.ComboBox cmbYear, cmbMonth;
         private SAPbouiCOM.Column colSRNo, colSelect, colEmpCode, colEmpName, colBSalary, colGSalary, colAdd, colDed, colCont, colOTime, colTax, colNetPay, colBal;
-
+        SAPbobsCOM.Recordset rsetCostCenter = null;
+        SAPbobsCOM.Recordset rsetNewCost = null;
+        SAPbobsCOM.Recordset rsetEmp = null;
         SAPbouiCOM.Matrix mtNotProc;
         SAPbouiCOM.StaticText oStatic;
         DateTime validity;
         string query="", accessToken="";
         SAPbobsCOM.Recordset oRecordSet;
-       static List<SalaryEmployeeData> employeeSalaries;
-
+        static List<SalaryEmployeeData> employeeSalaries;
         int row = 0;
-
+        SLConnectionWrapper sl;
         static string branch = string.Empty;
+        static string dimCode = string.Empty;
         static string userName = string.Empty;
         static string password = string.Empty;
         static string serviceLayerUrl = string.Empty;
@@ -55,6 +63,7 @@ namespace Payroll
                 mtNotProc = frmUpload.Items.Item("mtNotProc").Specific;
                 cmbYear = frmUpload.Items.Item("cmbYear").Specific;
                 cmbMonth = frmUpload.Items.Item("cmbMonth").Specific;
+                chkSync = frmUpload.Items.Item("btnSync").Specific;
                 oStatic = frmUpload.Items.Item("static").Specific;
                 dtNotProc = frmUpload.DataSources.DataTables.Item("dtNotProc");
                 colSRNo = mtNotProc.Columns.Item("colSRNo");
@@ -105,12 +114,13 @@ namespace Payroll
             try
             {
                 frmUpload.Freeze(true);
-                query = @"Select ""U_SURL"",""U_Username"", ""U_Password"", ""U_Branch"" from ""@BLC_OCONF"" WHERE ""Code""='ZH'";
+                query = @"Select ""U_SURL"",""U_Username"", ""U_Password"", ""U_Branch"",""U_DimCode"" from ""@BLC_OCONF"" WHERE ""Code""='ZH'";
                 oRecordSet = GlobalVariables.oGFun.DoQuery(query);
                 if(oRecordSet.RecordCount>0)
                 {
                     serviceLayerUrl = oRecordSet.Fields.Item("U_SURL").Value;
                     branch = oRecordSet.Fields.Item("U_Branch").Value;
+                    dimCode = oRecordSet.Fields.Item("U_DimCode").Value;
                     userName = oRecordSet.Fields.Item("U_Username").Value;
                     password = oRecordSet.Fields.Item("U_Password").Value;
                 }
@@ -228,6 +238,7 @@ namespace Payroll
                                 System.Data.DataRow dr;
                                 GlobalVariables.oSalaryBR.sEmpCode = Convert.ToString((mtNotProc.Columns.Item(colEmpCode.UniqueID).Cells.Item(pVal.Row).Specific as SAPbouiCOM.EditText).Value);
                                 GlobalVariables.oSalaryBR.sEmpName = Convert.ToString((mtNotProc.Columns.Item(colEmpName.UniqueID).Cells.Item(pVal.Row).Specific as SAPbouiCOM.EditText).Value);
+                                GlobalVariables.oSalaryBR.payrolldata = null;
                                 GlobalVariables.oSalaryBR.globaldata = employeeSalaries
                                     .Where(a => a.employeeCode == GlobalVariables.oSalaryBR.sEmpCode)
                                     .FirstOrDefault();
@@ -344,7 +355,7 @@ namespace Payroll
                                                                         switch (item.transaction_type)
                                                                         {
                                                                             case "incomes":
-                                                                                oSon.SetProperty("U_ElCode", item.elementCode.ToString());
+                                                                                oSon.SetProperty("U_ElCode", item.elementName.ToString());
                                                                                 oSon.SetProperty("U_ElName", item.elementName.ToString());
                                                                                 oSon.SetProperty("U_Transaction_Type", item.transaction_type.ToString());
                                                                                 oSon.SetProperty("U_Type", item.type.ToString());
@@ -353,24 +364,23 @@ namespace Payroll
                                                                                 break;
 
                                                                             case "deductions":
-                                                                                oSon.SetProperty("U_ElCode", item.elementCode.ToString());
+                                                                                oSon.SetProperty("U_ElCode", item.elementName.ToString());
                                                                                 oSon.SetProperty("U_ElName", item.elementName.ToString());
                                                                                 oSon.SetProperty("U_Transaction_Type", item.transaction_type.ToString());
                                                                                 oSon.SetProperty("U_Type", item.type.ToString());
                                                                                 oSon.SetProperty("U_ElGroup", "D");
                                                                                 oSon.SetProperty("U_Amount", item.amount);
                                                                                 break;
-
-                                                                            case "company_contributions":
-                                                                                oSon.SetProperty("U_ElCode", item.elementCode.ToString());
+                                                                            case "SocialSecurity":
+                                                                                oSon.SetProperty("U_ElCode", item.elementName.ToString());
                                                                                 oSon.SetProperty("U_ElName", item.elementName.ToString());
                                                                                 oSon.SetProperty("U_Transaction_Type", item.transaction_type.ToString());
                                                                                 oSon.SetProperty("U_Type", item.type.ToString());
-                                                                                oSon.SetProperty("U_ElGroup", "S");
+                                                                                oSon.SetProperty("U_ElGroup", "D");
                                                                                 oSon.SetProperty("U_Amount", item.amount);
                                                                                 break;
                                                                             case "Tax":
-                                                                                oSon.SetProperty("U_ElCode", item.elementCode.ToString());
+                                                                                oSon.SetProperty("U_ElCode", item.elementName.ToString());
                                                                                 oSon.SetProperty("U_ElName", item.elementName.ToString());
                                                                                 oSon.SetProperty("U_Transaction_Type", item.transaction_type.ToString());
                                                                                 oSon.SetProperty("U_Type", item.type.ToString());
@@ -378,7 +388,7 @@ namespace Payroll
                                                                                 oSon.SetProperty("U_Amount", item.amount);
                                                                                 break;
                                                                             case "Overtime":
-                                                                                oSon.SetProperty("U_ElCode", item.elementCode.ToString());
+                                                                                oSon.SetProperty("U_ElCode", item.elementName.ToString());
                                                                                 oSon.SetProperty("U_ElName", item.elementName.ToString());
                                                                                 oSon.SetProperty("U_Transaction_Type", item.transaction_type.ToString());
                                                                                 oSon.SetProperty("U_Type", item.type.ToString());
@@ -394,29 +404,55 @@ namespace Payroll
                                                               
                                                                 }
 
-                                                                foreach (var item in emp.absenceDetails)
-                                                                {
-                                                                    oSon = oSons.Add();
-                                                                    oSon.SetProperty("U_EmpCode", emp.employeeCode);
-                                                                    oSon.SetProperty("U_BAmount", emp.basicSalary);
-                                                                    oSon.SetProperty("U_Add", emp.totalAddition);
-                                                                    oSon.SetProperty("U_Ded", emp.totalDeduction);
-                                                                    oSon.SetProperty("U_Con", emp.totalContributions);
-                                                                    oSon.SetProperty("U_Tax", emp.totalTax);
-                                                                    oSon.SetProperty("U_Net", emp.netSalary);
-                                                                    oSon.SetProperty("U_ElCode", item.id.ToString());
-                                                                    oSon.SetProperty("U_ElName", item.type.ToString());
-                                                                    oSon.SetProperty("U_Transaction_Type", "deductions");
-                                                                    oSon.SetProperty("U_Type", item.type.ToString());
-                                                                    oSon.SetProperty("U_ElGroup", "D");
-                                                                    oSon.SetProperty("U_Amount", item.amount);
-                                                                }
+                                                              
                                                             }
+                                                            oGeneralService.Add(oGeneralData);
+
+
+
+                                                            var distinctElements = employeeSalaries
+                                                                .SelectMany(emp => emp.breakDownList)
+                                                                .GroupBy(b => new { b.elementName, b.transaction_type })
+                                                                .Select(g => new
+                                                                {
+                                                                    g.Key.elementName,
+                                                                    g.Key.transaction_type,
+                                                                })
+                                                                .ToList();
+                                                           
+                                                            
+                                                            var distinctAbsence = employeeSalaries
+                                                                .SelectMany(emp => emp.absenceDetails)
+                                                                .GroupBy(b => new { b.name, b.type })
+                                                                .Select(g => new
+                                                                {
+                                                                    g.Key.type,
+                                                                })
+                                                                .ToList();
+
+
+                                                            sl = new SLConnectionWrapper(serviceLayerUrl);
+
+                                                            bool loggedIn = sl.LoginAsync(userName, password, GlobalVariables.oCompany.CompanyDB).GetAwaiter().GetResult();
+
+                                                            if (!loggedIn)
+                                                            {
+                                                                throw new Exception("Service Layer Login failed!");
+                                                            }
+
+                                                            foreach (var item in distinctElements)
+                                                            {
+                                                                PostElements(item.elementName, item.elementName,item.transaction_type);
+                                                            }
+                                                            //foreach (var item in distinctAbsence)
+                                                            //{
+                                                            //    PostElements(item.type, item.type, "deductions");
+                                                            //}
+                                                            GlobalVariables.oCompany.EndTransaction(SAPbobsCOM.BoWfTransOpt.wf_Commit);
+
+
+
                                                         }
-
-                                                        oGeneralService.Add(oGeneralData);
-                                                        GlobalVariables.oCompany.EndTransaction(SAPbobsCOM.BoWfTransOpt.wf_Commit);
-
                                                         System.Media.SystemSounds.Asterisk.Play();
                                                         oStatic.Caption = "Salary data upload completed successfully.";
                                                         EventHandler.oApplication.StatusBar.SetText("Salary data added successfully.",
@@ -469,6 +505,9 @@ namespace Payroll
                             break;
                         }
 
+
+
+
                   
 
               
@@ -479,6 +518,82 @@ namespace Payroll
                 EventHandler.oApplication.StatusBar.SetText("Item Event Click Event Failed:" + ex.Message, SAPbouiCOM.BoMessageTime.bmt_Short, SAPbouiCOM.BoStatusBarMessageType.smt_Warning);
             }
         }
+
+
+        private void PostElements(string Code ,string Name,string Type)
+        {
+            try
+            {if (Code == "LWOP")
+                    return;
+                string ELGroup = string.Empty;
+                switch (Type)
+                {
+                    case "company_contributions":
+                        return;
+                    case "SocialSecurity":
+                    case "deductions":
+                        ELGroup = "D";
+                        break;
+                    case "incomes":
+                        ELGroup = "A";
+                        break;
+                }
+
+                SAPbobsCOM.Recordset rset = GlobalVariables.oCompany.GetBusinessObject(SAPbobsCOM.BoObjectTypes.BoRecordset);
+                    string query = $@"SELECT ""Code"" FROM ""@OEMD"" WHERE ""Code""='{Code.Trim()}'";
+                    rset.DoQuery(query);
+                    var incomeData = new
+                    {
+                        Code = Code.Trim(),
+                        Name = Name,
+                        U_ElGroup = ELGroup,
+                        U_EType = "Recurring",
+                        U_ValTyp = "Variable",
+                        U_PaidCat = "Salary",
+                        U_Active = "Y"
+                    };
+                    string json = JsonSerializer.Serialize(incomeData, new JsonSerializerOptions
+                    {
+                        WriteIndented = true,
+                        DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull
+                    });
+
+                    if (rset.RecordCount > 0)
+                    {
+
+                        sl.Connection.Request($"OEMD('{Code.Trim()}')").WithHeader("Content-Type", "application/json").WithHeader("Connection", "close").PatchStringAsync(json).GetAwaiter().GetResult();
+
+
+                        EventHandler.oApplication.StatusBar.SetText(
+                            $"✅ Updated Financial Type: {Name}",
+                            SAPbouiCOM.BoMessageTime.bmt_Short,
+                            SAPbouiCOM.BoStatusBarMessageType.smt_Success
+                        );
+                    }
+                    else
+                    {
+                        sl.Connection.Request($"OEMD").WithHeader("Content-Type", "application/json").WithHeader("Connection", "close").PostStringAsync(json).GetAwaiter().GetResult();
+
+                        EventHandler.oApplication.StatusBar.SetText(
+                            $"🆕 Created Financial Type: {Name}",
+                            SAPbouiCOM.BoMessageTime.bmt_Short,
+                            SAPbouiCOM.BoStatusBarMessageType.smt_Success
+                        );
+                    }
+                
+            }
+            catch (Exception ex)
+            {
+                EventHandler.oApplication.StatusBar.SetText(
+                    $"PostIncome Error: {ex.Message}",
+                    SAPbouiCOM.BoMessageTime.bmt_Short,
+                    SAPbouiCOM.BoStatusBarMessageType.smt_Error
+                );
+                throw;
+            }
+        }
+
+
 
         public void FormDataEvent(ref SAPbouiCOM.BusinessObjectInfo BusinessObjectInfo, ref bool BubbleEvent)
         {
@@ -633,15 +748,28 @@ namespace Payroll
         {
             try
             {
-                string salariesUrl = $"{URLS.branchUrl}/{branch}/salaries?limit=1000&include[]=salary.employee&include[]=salary.financial_data&include[]=salary.professional_data&filter[year][]={this.cmbYear.Selected.Value}&filter[month][]={this.cmbMonth.Selected.Value}";
     
-                GlobalFunctions oFGN = new GlobalFunctions();
-                ProcessPayrollData(salariesUrl, oFGN);
-                SyncEmplyess();
+                ProcessPayrollData();
+                if(chkSync.Checked)
+                {
+                    sl = new SLConnectionWrapper(serviceLayerUrl);
+
+                    bool loggedIn = sl.LoginAsync(userName, password, GlobalVariables.oCompany.CompanyDB).GetAwaiter().GetResult();
+
+                    if (!loggedIn)
+                    {
+                        throw new Exception("Service Layer Login failed!");
+                    }
+                    SyncEmployees();
+                    sl.LogoutAsync().GetAwaiter().GetResult();
+                }
+
             }
             catch (Exception ex)
             {
                 ex.StackTrace.ToString();
+                sl.LogoutAsync().GetAwaiter().GetResult();
+
                 EventHandler.oApplication.StatusBar.SetText(ex.Message.ToString(), SAPbouiCOM.BoMessageTime.bmt_Short, SAPbouiCOM.BoStatusBarMessageType.smt_Error);
             }
             finally
@@ -651,7 +779,7 @@ namespace Payroll
             }
         }
 
-        public void ProcessPayrollData(string salariesUrl, GlobalFunctions oFGN)
+        public void ProcessPayrollData()
         {
             try
             {
@@ -659,152 +787,161 @@ namespace Payroll
                 dtNotProc.Rows.Clear();
                 mtNotProc.Clear();
                 employeeSalaries = new List<SalaryEmployeeData>();
-                employeeSalaries.Clear();
 
-                List<PayrollData> payrollDataList = new List<PayrollData>();
-                List<ProcessedJEData> ProcessedJEData = new List<ProcessedJEData>();
-                SAPbobsCOM.Recordset rsetProcessedQuery = GlobalVariables.oCompany.GetBusinessObject(SAPbobsCOM.BoObjectTypes.BoRecordset);
+                int page = 1;
+                int perPage = 200;
+                List<DatumBR> allSalaryData = new List<DatumBR>();
 
-                oStatic.Caption = "Fetching salary data from API...";
-                var Salaries = OAuthHelper.GetData<BranchSalary>(salariesUrl, accessToken);
-
-                if (Salaries != null && Salaries.data != null && Salaries.data.Length > 0)
+                // === Fetch paginated salary data dynamically ===
+                while (true)
                 {
-                    oStatic.Caption = "Filtering valid salary records...";
-                    var filteredSalary = Salaries.data
-                        .Where(a => a.professional_datum.segment.name == "Included" && a.total_salary.amount > 0)
-                        .ToList();
+                    oStatic.Caption = $"Fetching salary data from API (Page {page})...";
 
-                    int totalRecords = filteredSalary.Count;
-                    int row = 1;
+                    string salariesUrl = string.Format("{0}/{1}/salaries?include[]=salary.salary_transactions&limit={2}&page={3}&include[]=salary.employee&include[]=salary.professional_data&filter[year][]={4}&filter[month][]={5}",
+                                                       URLS.branchUrl, branch, perPage, page, cmbYear.Selected.Value, cmbMonth.Selected.Value);
 
-                    oStatic.Caption = "Processing salary data for employees...";
+                    BranchSalary salaries = OAuthHelper.GetData<BranchSalary>(salariesUrl, accessToken);
 
-                    foreach (var item in filteredSalary)
-                    {
-                        oStatic.Caption = "Processing employee " + row + " of " + totalRecords + ": " + item.employee.user.short_name.en;
+                    if (salaries == null || salaries.data == null || salaries.data.Length == 0)
+                        break;
 
-                        List<BreakDown> breakDownList = new List<BreakDown>();
-                        List<Absence> absenceList = new List<Absence>();
+                    allSalaryData.AddRange(salaries.data);
 
-                        SalaryEmployeeData salaryData = new SalaryEmployeeData();
-                        salaryData.employeeCode = item.employee.employment_number;
-                        salaryData.employeeName = item.employee.user.short_name.en;
-                        salaryData.position = item.professional_datum.position.name;
-                        salaryData.department = item.professional_datum.department.name;
-                        salaryData.workedDays = item.days_worked;
-                        salaryData.absenceDays = item.absence;
-                        salaryData.basicSalary = item.basic_salary.amount;
-                        salaryData.netSalary = item.total_salary.amount;
+                    if (page >= salaries.pagination.total_pages)
+                        break;
 
-                        // === Salary Breakdown ===
-                        foreach (var _salary in item.salary_transactions)
-                        {
-                            string transaction_type = string.Empty;
-                            switch (_salary.reference_object.type)
-                            {
-                                case "SocialSecurity":
-                                    transaction_type = "SocialSecurity";
-                                    break;
-                                case "Tax":
-                                    transaction_type = "Tax";
-                                    break; 
-                                case "OvertimeType":
-                                    transaction_type = "Overtime";
-                                    break;
-                                default:
-                                    transaction_type = _salary.transaction_type;
-                                    break;
-                            }
-
-                            BreakDown breakDown = new BreakDown();
-                            breakDown.elementCode = _salary.reference_object.id;
-                            breakDown.elementName = _salary.reference_object.name.en;
-                            breakDown.type = _salary.reference_object.type;
-                            breakDown.transaction_type = transaction_type;
-                            breakDown.amount = (float)_salary.amount.fils;
-                            breakDown.absence = (float)_salary.absence_amount.fils;
-
-                            breakDownList.Add(breakDown);
-                        }
-
-                        // === Absence Details ===
-                        foreach (var _absence in item.absence_details)
-                        {
-                            Absence details = new Absence();
-                            details.id = _absence.id;
-                            details.type = _absence.absence_type;
-                            details.amount = _absence.amount;
-                            details.currency = _absence.amount_currency;
-                            details.exchange_amount = _absence.exchange_amount;
-
-                            absenceList.Add(details);
-                        }
-
-                        salaryData.breakDownList = breakDownList;
-                        salaryData.absenceDetails = absenceList;
-
-                        salaryData.totalAddition = breakDownList
-                            .Where(x => x.transaction_type.Equals("incomes", StringComparison.OrdinalIgnoreCase))
-                            .Sum(x => (float)x.amount);
-
-                        salaryData.totalDeduction = breakDownList
-                            .Where(x => x.transaction_type.Equals("deductions", StringComparison.OrdinalIgnoreCase))
-                            .Sum(x => (float)x.amount) + absenceList.Sum(a => a.amount);
-
-                        salaryData.totalContributions = breakDownList
-                            .Where(x => x.type.Equals("CompanySocialSecurity", StringComparison.OrdinalIgnoreCase))
-                            .Sum(x => (float)x.amount);
-
-                        salaryData.totalTax = breakDownList
-                            .Where(x => x.transaction_type.Equals("Tax", StringComparison.OrdinalIgnoreCase))
-                            .Sum(x => (float)x.amount); 
-                        salaryData.totalOvertime = breakDownList
-                            .Where(x => x.transaction_type.Equals("Overtime", StringComparison.OrdinalIgnoreCase))
-                            .Sum(x => (float)x.amount);
-
-                        salaryData.grossSalary = (int)(salaryData.totalAddition - salaryData.totalDeduction);
-
-                        employeeSalaries.Add(salaryData);
-                        row++;
-                    }
-
-                    // === Step 3: Load Data into Matrix ===
-                    oStatic.Caption = "Loading calculated data into table...";
-
-                    foreach (var item in employeeSalaries)
-                    {
-                        dtNotProc.Rows.Add(1);
-                        int index = dtNotProc.Rows.Count - 1;
-
-                        dtNotProc.SetValue("SRNo", index, (index + 1));
-                        dtNotProc.SetValue("EmpCode", index, item.employeeCode.ToString());
-                        dtNotProc.SetValue("EmpName", index, item.employeeName.ToString());
-                        dtNotProc.SetValue("BSalary", index, item.basicSalary.ToString());
-                        dtNotProc.SetValue("Add", index, item.totalAddition.ToString());
-                        dtNotProc.SetValue("Ded", index, item.totalDeduction.ToString());
-                        dtNotProc.SetValue("Cont", index, item.totalContributions.ToString());
-                        dtNotProc.SetValue("NetPay", index, item.netSalary.ToString());
-                        dtNotProc.SetValue("Tax", index, item.totalTax.ToString());
-                        dtNotProc.SetValue("OTime", index, item.totalOvertime.ToString());
-                    }
-
-                    mtNotProc.LoadFromDataSource();
-
-                    oStatic.Caption = "Payroll data processed successfully.";
-                    EventHandler.oApplication.StatusBar.SetText(
-                        "Payroll processing completed for " + employeeSalaries.Count + " employees.",
-                        SAPbouiCOM.BoMessageTime.bmt_Short,
-                        SAPbouiCOM.BoStatusBarMessageType.smt_Success
-                    );
-
-                    if (frmUpload.Mode == BoFormMode.fm_OK_MODE)
-                        frmUpload.Mode = BoFormMode.fm_UPDATE_MODE;
+                    page++;
                 }
-                else
+
+                if (allSalaryData.Count == 0)
                 {
                     oStatic.Caption = "No salary data found for processing.";
+                    return;
                 }
+
+                oStatic.Caption = string.Format("Processing {0} salary records...", allSalaryData.Count);
+
+                int row = 1;
+                foreach (DatumBR item in allSalaryData)
+                {
+                    if (item.professional_datum.segment.name != "Included" || item.total_salary.amount <= 0)
+                        continue;
+
+                    oStatic.Caption = string.Format("Processing employee {0} of {1}: {2}", row, allSalaryData.Count, item.employee.user.short_name.en);
+
+                    List<BreakDown> breakDownList = new List<BreakDown>();
+                    List<Absence> absenceList = new List<Absence>();
+
+                    SalaryEmployeeData salaryData = new SalaryEmployeeData
+                    {
+                        employeeCode = item.employee.employment_number,
+                        employeeName = item.employee.user.short_name.en,
+                        position = item.professional_datum.position.name,
+                        department = item.professional_datum.department.name,
+                        workedDays = item.days_worked,
+                        absenceDays = item.absence,
+                        basicSalary = item.basic_salary.amount,
+                        netSalary = item.total_salary.amount
+                    };
+
+                    // === Salary Breakdown ===
+                    foreach (var _salary in item.salary_transactions)
+                    {
+                        string transaction_type = _salary.reference_object.type;
+                        if (transaction_type == "SocialSecurity")
+                            transaction_type = "SocialSecurity";
+                        else if (transaction_type == "Tax")
+                            transaction_type = "Tax";
+                        else if (transaction_type == "OvertimeType")
+                            transaction_type = "Overtime";
+                        else
+                            transaction_type = _salary.transaction_type;
+
+                        BreakDown breakDown = new BreakDown
+                        {
+                            elementCode = _salary.reference_object.id,
+                            elementName = _salary.reference_object.name.en,
+                            type = _salary.reference_object.type,
+                            transaction_type = transaction_type,
+                            amount = (float)_salary.amount.fils,
+                            absence = (float)_salary.absence_amount.fils
+                        };
+                        breakDownList.Add(breakDown);
+                    }
+
+
+                    if(item.absence_amount.amount>0)
+                    {
+                        BreakDown breakDown1 = new BreakDown
+                        {
+                            elementName = "LWOP",
+                            type = "D",
+                            transaction_type = "deductions",
+                            amount = item.absence_amount.amount,
+                        };
+                        breakDownList.Add(breakDown1);
+                    }
+                   
+
+                    salaryData.breakDownList = breakDownList;
+                    salaryData.absenceDetails = absenceList;
+
+                    salaryData.totalAddition = breakDownList
+                        .Where(x => string.Equals(x.transaction_type, "incomes", StringComparison.OrdinalIgnoreCase))
+                        .Sum(x => (float)x.amount);
+
+                    salaryData.totalDeduction = breakDownList
+                        .Where(x => string.Equals(x.transaction_type, "deductions", StringComparison.OrdinalIgnoreCase))
+                        .Sum(x => (float)x.amount) + absenceList.Sum(a => a.amount);
+
+                    salaryData.totalContributions = breakDownList
+                        .Where(x => string.Equals(x.type, "CompanySocialSecurity", StringComparison.OrdinalIgnoreCase))
+                        .Sum(x => (float)x.amount);
+
+                    salaryData.totalTax = breakDownList
+                        .Where(x => string.Equals(x.transaction_type, "Tax", StringComparison.OrdinalIgnoreCase))
+                        .Sum(x => (float)x.amount);
+
+                    salaryData.totalOvertime = breakDownList
+                        .Where(x => string.Equals(x.transaction_type, "Overtime", StringComparison.OrdinalIgnoreCase))
+                        .Sum(x => (float)x.amount);
+
+                    salaryData.grossSalary = (int)(salaryData.totalAddition - salaryData.totalDeduction);
+
+                    employeeSalaries.Add(salaryData);
+                    row++;
+                }
+
+                // === Load Data into Matrix ===
+                oStatic.Caption = "Loading calculated data into table...";
+                foreach (SalaryEmployeeData item in employeeSalaries)
+                {
+                    dtNotProc.Rows.Add(1);
+                    int index = dtNotProc.Rows.Count - 1;
+
+                    dtNotProc.SetValue("SRNo", index, (index + 1));
+                    dtNotProc.SetValue("EmpCode", index, item.employeeCode.ToString());
+                    dtNotProc.SetValue("EmpName", index, item.employeeName.ToString());
+                    dtNotProc.SetValue("BSalary", index, item.basicSalary.ToString());
+                    dtNotProc.SetValue("Add", index, item.totalAddition.ToString());
+                    dtNotProc.SetValue("Ded", index, item.totalDeduction.ToString());
+                    dtNotProc.SetValue("Cont", index, item.totalContributions.ToString());
+                    dtNotProc.SetValue("NetPay", index, item.netSalary.ToString());
+                    dtNotProc.SetValue("Tax", index, item.totalTax.ToString());
+                    dtNotProc.SetValue("OTime", index, item.totalOvertime.ToString());
+                }
+
+                mtNotProc.LoadFromDataSource();
+
+                oStatic.Caption = "Payroll data processed successfully.";
+                EventHandler.oApplication.StatusBar.SetText(
+                    string.Format("Payroll processing completed for {0} employees.", employeeSalaries.Count),
+                    SAPbouiCOM.BoMessageTime.bmt_Short,
+                    SAPbouiCOM.BoStatusBarMessageType.smt_Success
+                );
+
+                if (frmUpload.Mode == BoFormMode.fm_OK_MODE)
+                    frmUpload.Mode = BoFormMode.fm_UPDATE_MODE;
             }
             catch (Exception ex)
             {
@@ -820,126 +957,167 @@ namespace Payroll
 
 
 
-        private void SyncEmplyess()
+        private void SyncEmployees()
         {
-            string Login = $@"{serviceLayerUrl}Login";
+
             try
             {
                 int row = 0;
-                List<SapLogin> list = new List<SapLogin>();
-                string empUrl = $@"https://app.zenhr.com//api/v3/branches/{branch}/employees?limit=2000&include[]=employee.financial_datum&include[]=employee.professional_datum";
-                GlobalFunctions oFGN = new GlobalFunctions();
                 oStatic.Caption = "Please wait, fetching data from API...";
-                var employees =  OAuthHelper.GetData<ZenHREmployee>(empUrl, accessToken);
-                var log = new SapLogin
-                {
-                    CompanyDB = GlobalVariables.oCompany.CompanyDB,
-                    UserName = userName,
-                    Password = password
-                };
-                var b1Session = oFGN.PostJsonRequest<B1Session>(Login, log, "POST");
+              
+                var employees = OAuthHelper.GetData<ZenHREmployee>($@"https://app.zenhr.com/api/v3/branches/{branch}/employees?limit=2000&include[]=employee.financial_datum&include[]=employee.professional_datum", accessToken);
+             
+
                 row = 1;
 
-                var filteredemployees = employees.data
-                   .Where(a => (a.professional_datum != null &&a.professional_datum.segment.name == "Included"))
-                   .ToList();
+                var filteredEmployees = employees.data
+                    .Where(a => a.professional_datum != null && a.professional_datum.segment.name == "Included")
+                    .ToList();
 
-
-                foreach (var item in filteredemployees)
+                foreach (var item in filteredEmployees)
                 {
-                    oStatic.Caption = $@"Syncing Employees and Cost Centers ({row} of {filteredemployees.Count()})...";
-                    postEmployee(item, b1Session.SessionId);
+                    if (row % 50 == 0 || row == filteredEmployees.Count)
+                    {
+                        oStatic.Caption = $@"Syncing Employees and Cost Centers ({row} of {filteredEmployees.Count})...";
+                    }
+
+                    PostDataSAP(item);
                     row++;
-
                 }
+
                 oStatic.Caption = "Employee and Cost Center Sync Complete.";
-
-
             }
             catch (Exception ex)
             {
-                EventHandler.oApplication.StatusBar.SetText(ex.Message.ToString(), SAPbouiCOM.BoMessageTime.bmt_Short, SAPbouiCOM.BoStatusBarMessageType.smt_Error);
+                EventHandler.oApplication.StatusBar.SetText($"Error: {ex.Message}",
+                      SAPbouiCOM.BoMessageTime.bmt_Short,
+                     SAPbouiCOM.BoStatusBarMessageType.smt_Error);
+
             }
         }
 
+        private static readonly JsonSerializerOptions jsonOptions =
+    new JsonSerializerOptions
+    {
+        // Faster & smaller JSON for Service Layer
+        DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull
+    };
 
-        private void postEmployee(Datum _employee, string sessionId)
+        private void PostDataSAP(Datum employee)
         {
+            if (employee == null) return;
+
+            string employmentNumber = string.IsNullOrWhiteSpace(employee.employment_number)
+                ? "0"
+                : employee.employment_number;
+
+            SAPbobsCOM.Recordset rset = null;
+            ProfitCenters profitCenter;
+            string existingCode = string.Empty;
+
             try
             {
-                string costCenterUrl = $"{serviceLayerUrl}/ProfitCenters";
-                string employeeUrl = $"{serviceLayerUrl}/EmployeesInfo";
+                rset = (SAPbobsCOM.Recordset)GlobalVariables.oCompany
+                    .GetBusinessObject(SAPbobsCOM.BoObjectTypes.BoRecordset);
 
-                GlobalFunctions oFGN = new GlobalFunctions();
+                /* ================= COST CENTER ================= */
 
-                if (_employee != null)
+                rset.DoQuery($@"SELECT ""PrcCode"" FROM OPRC WHERE ""U_EmployeeID""='{employmentNumber}'");
+
+                if (!rset.EoF)
                 {
-                    string employmentNumber = string.IsNullOrEmpty(_employee.employment_number) ? "0" : _employee.employment_number;
-                    string costCenterQuery = $@"SELECT ""PrcCode"" FROM OPRC WHERE ""PrcCode""='{employmentNumber}'";
-                    SAPbobsCOM.Recordset rsetCostCenter = GlobalVariables.oCompany.GetBusinessObject(SAPbobsCOM.BoObjectTypes.BoRecordset);
-                    rsetCostCenter.DoQuery(costCenterQuery);
+                    existingCode = rset.Fields.Item(0).Value.ToString();
+                }
+                else
+                {
+                    rset.DoQuery(
+                        @"SELECT 'EMP-' || (IFNULL(MAX(TO_INT(SUBSTRING(""PrcCode"",5))),0)+1)
+                  FROM OPRC 
+                  WHERE ""DimCode""='2' AND ""PrcCode"" LIKE 'EMP-%'");
 
-                    var profitCenter = new ProfitCenters
-                    {
-                        CenterCode = _employee.employment_number,
-                        CenterName = _employee.user?.short_name?.en?.Substring(0, Math.Min(30, _employee.user?.short_name?.en.Length ?? 0)),
-                        InWhichDimension = "1",
-                        EffectiveFrom = string.IsNullOrEmpty(_employee.hiring_date)
-                                              ? new DateTime(2001, 1, 1) // default
-                                              : Convert.ToDateTime(_employee.hiring_date)
-                    };
+                    existingCode = rset.Fields.Item(0).Value.ToString();
+                }
 
-                    if (rsetCostCenter.RecordCount > 0)
-                    {
-                        string updateCostCenterUrl = $"{costCenterUrl}('{employmentNumber}')";
-                        oFGN.PostJsonEmployeet<ProfitCenters>(updateCostCenterUrl, profitCenter, "PATCH", sessionId);
+                profitCenter = new ProfitCenters
+                {
+                    CenterCode = existingCode,
+                    CenterName = employee.user?.short_name?.en?.Length > 30
+                        ? employee.user.short_name.en.Substring(0, 30)
+                        : employee.user?.short_name?.en ?? string.Empty,
+                    InWhichDimension = dimCode,
+                    EffectiveFrom = string.IsNullOrEmpty(employee.hiring_date)
+                        ? new DateTime(2001, 1, 1)
+                        : Convert.ToDateTime(employee.hiring_date),
+                    U_EmployeeID = employmentNumber
+                };
 
-                    }
-                    else
-                    {
-                        oFGN.PostJsonEmployeet<ProfitCenters>(costCenterUrl, profitCenter, "POST", sessionId);
+                string json = JsonSerializer.Serialize(profitCenter, jsonOptions);
 
-                    }
-                    SAPbobsCOM.Recordset rsetEmp = GlobalVariables.oCompany.GetBusinessObject(SAPbobsCOM.BoObjectTypes.BoRecordset);
-                    string query = $@"SELECT ""empID"" FROM OHEM WHERE ""Code""='{employmentNumber}'";
-                    rsetEmp.DoQuery(query);
+                if (rset.RecordCount > 0)
+                {
+                    sl.Connection.Request($"ProfitCenters('{existingCode}')")
+                        .PatchStringAsync(json).GetAwaiter().GetResult();
+                }
+                else
+                {
+                    sl.Connection.Request("ProfitCenters")
+                        .PostStringAsync(json).GetAwaiter().GetResult();
+                }
 
-                    var employees = new EmployeeMaster
-                    {
-                        EmployeeCode = _employee.employment_number ?? string.Empty,
-                        FirstName = _employee.user?.name?.en?.first_name ?? string.Empty,
-                        LastName = _employee.user?.name?.en?.last_name ?? string.Empty,
-                        eMail = _employee.email ?? string.Empty,
-                        MobilePhone = _employee.mobile_number ?? string.Empty,
-                        StartDate = string.IsNullOrEmpty(_employee.hiring_date) ? (DateTime?)null : Convert.ToDateTime(_employee.hiring_date),
-                        Religion = _employee.religion ?? string.Empty,
-                        PassportNumber = _employee.passport_number ?? string.Empty,
-                        Salary = _employee.financial_datum?.basic_salary?.amount ?? 0,
-                        SalaryCurrency = _employee.financial_datum?.basic_salary?.currency ?? string.Empty,
-                        CostCenterCode = _employee.employment_number ?? string.Empty,
-                        U_JobTitle = _employee.professional_datum?.position?.name ?? string.Empty,
-                        U_Department = _employee.professional_datum?.department?.name ?? string.Empty,
-                    };
+                /* ================= EMPLOYEE ================= */
 
-                    if (rsetEmp.RecordCount > 0)
-                    {
-                        int empId = rsetEmp.Fields.Item(0).Value;
-                        string updateUrl = $"{employeeUrl}({empId})";
-                        oFGN.PostJsonEmployeet<EmployeeMaster>(updateUrl, employees, "PATCH", sessionId);
+                rset.DoQuery($@"SELECT ""empID"" FROM OHEM WHERE ""Code""='{employmentNumber}'");
 
-                    }
-                    else
-                    {
-                        oFGN.PostJsonEmployeet<EmployeeMaster>(employeeUrl, employees, "POST", sessionId);
-                    }
+                var employeeMaster = new EmployeeMaster
+                {
+                    EmployeeCode = employmentNumber,
+                    FirstName = employee.user?.name?.en?.first_name ?? string.Empty,
+                    LastName = employee.user?.name?.en?.last_name ?? string.Empty,
+                    eMail = employee.email ?? string.Empty,
+                    MobilePhone = employee.mobile_number ?? string.Empty,
+                    StartDate = string.IsNullOrEmpty(employee.hiring_date)
+                        ? (DateTime?)null
+                        : Convert.ToDateTime(employee.hiring_date),
+                    Religion = employee.religion ?? string.Empty,
+                    PassportNumber = employee.passport_number ?? string.Empty,
+                    Salary = employee.financial_datum?.basic_salary?.amount ?? 0,
+                    SalaryCurrency = employee.financial_datum?.basic_salary?.currency ?? string.Empty,
+                    CostCenterCode = existingCode,
+                    U_JobTitle = employee.professional_datum?.position?.name ?? string.Empty,
+                    U_Department = employee.professional_datum?.department?.name ?? string.Empty
+                };
+
+                json = JsonSerializer.Serialize(employeeMaster, jsonOptions);
+
+                if (!rset.EoF)
+                {
+                    int empId = Convert.ToInt32(rset.Fields.Item(0).Value);
+                    sl.Connection.Request($"EmployeesInfo({empId})")
+                        .PatchStringAsync(json).GetAwaiter().GetResult();
+                }
+                else
+                {
+                    sl.Connection.Request("EmployeesInfo")
+                        .PostStringAsync(json).GetAwaiter().GetResult();
                 }
             }
             catch (Exception ex)
             {
-                EventHandler.oApplication.StatusBar.SetText($"PostEmployee Error: {ex.Message}", SAPbouiCOM.BoMessageTime.bmt_Short, SAPbouiCOM.BoStatusBarMessageType.smt_Error);
-                throw;
+                EventHandler.oApplication.StatusBar.SetText(
+                    $"PostEmployee Error: {ex.Message}",
+                    SAPbouiCOM.BoMessageTime.bmt_Short,
+                    SAPbouiCOM.BoStatusBarMessageType.smt_Error);
+            }
+            finally
+            {
+                if (rset != null)
+                {
+                    System.Runtime.InteropServices.Marshal.ReleaseComObject(rset);
+                    rset = null;
+                }
             }
         }
+
     }
 
 

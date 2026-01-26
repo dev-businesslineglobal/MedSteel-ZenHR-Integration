@@ -1,9 +1,0 @@
-﻿Journalentryline,Journalentryline.AccountCode,Journalentryline.Debit,Journalentryline.Credit,Journalentryline.DueDate,Journalentryline.TaxDate,Journalentryline.CostingCode,Journalentryline.CostingCode3,Journalentryline.U_JobTitle,Journalentryline.U_EmpType
-Payroll.Models.Journalentryline,6010101010,0,57.5,"4/28/2025 12:00:00 AM","4/28/2025 12:00:00 AM",55,"","",""
-Payroll.Models.Journalentryline,2010601002,138,0,"4/28/2025 12:00:00 AM","4/28/2025 12:00:00 AM",55,"","",""
-Payroll.Models.Journalentryline,6010101001,375,0,"4/28/2025 12:00:00 AM","4/28/2025 12:00:00 AM",55,"","",""
-Payroll.Models.Journalentryline,6010101008,300,0,"4/28/2025 12:00:00 AM","4/28/2025 12:00:00 AM",55,"","",""
-Payroll.Models.Journalentryline,6010101008,375,0,"4/28/2025 12:00:00 AM","4/28/2025 12:00:00 AM",55,"","",""
-Payroll.Models.Journalentryline,6010101008,100,0,"4/28/2025 12:00:00 AM","4/28/2025 12:00:00 AM",55,"","",""
-Payroll.Models.Journalentryline,6010101003,116,0,"4/28/2025 12:00:00 AM","4/28/2025 12:00:00 AM",55,"","",""
-Payroll.Models.Journalentryline,2010601001,0,1346,"4/28/2025 12:00:00 AM","4/28/2025 12:00:00 AM",55,"","",""
